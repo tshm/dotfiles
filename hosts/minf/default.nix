@@ -1,4 +1,4 @@
-{ nixos-hardware, twindesk, user, lib, ... }: {
+{ nixos-hardware, twindesk, user, lib, pkgs, ... }: {
   imports = [
     ./hardware-configuration.nix
     ./fingerprint.nix
@@ -8,6 +8,15 @@
     nixos-hardware.nixosModules.common-cpu-intel
     nixos-hardware.nixosModules.common-gpu-intel
   ];
+  # BlueZ 5.88 fixes A2DP reconnects that discard cached remote endpoints.
+  hardware.bluetooth.package = lib.mkIf (pkgs.bluez.version == "5.87") (pkgs.bluez.overrideAttrs (old: {
+    patches = old.patches ++ [
+      (pkgs.fetchurl {
+        url = "https://github.com/bluez/bluez/commit/b7d71e5067856b0daf2f1f73b3fc95483236610e.patch";
+        hash = "sha256-xwiE0vJLVuXJL9o0PMkGPzPp/ugQWEStkpB0mfYjeYA=";
+      })
+    ];
+  }));
   programs.twindesk = {
     enable = true;
     inherit user;
