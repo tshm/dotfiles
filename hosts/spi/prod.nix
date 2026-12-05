@@ -56,7 +56,7 @@
 
   services.tailscale = {
     openFirewall = true;
-    extraSetFlags = [ "--advertise-exit-node" ];
+    extraSetFlags = [ "--advertise-exit-node" "--accept-routes" ];
   };
 
   services.syncthing.enable = true;
