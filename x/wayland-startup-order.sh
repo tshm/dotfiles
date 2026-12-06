@@ -90,7 +90,12 @@ spawn_and_wait() {
 pgrep -x waybar >/dev/null || waybar &
 spawn_and_wait "Zen Browser" '(?i)(^zen$|app\.zen_browser\.zen)' '(?i)zen browser' zen
 spawn_and_wait "WezTerm" '^org\.wezfurlong\.wezterm$' '(?i)wezterm' wezterm
-spawn_and_wait "Beeper" '(?i)(beepertexts|beeper|com\.automattic\.beeper)' '(?i)beeper' beeper
+beeper_command=(beeper)
+if [[ -z ${MANGO_INSTANCE_SIGNATURE:-} ]]; then
+  # Beeper can paste from the clipboard on Niri when running through XWayland.
+  beeper_command=(env -u NIXOS_OZONE_WL beeper --ozone-platform=x11)
+fi
+spawn_and_wait "Beeper" '(?i)(beepertexts|beeper|com\.automattic\.beeper)' '(?i)beeper' "${beeper_command[@]}"
 
 if [[ -z ${MANGO_INSTANCE_SIGNATURE:-} && -n ${NIRI_SOCKET:-} ]]; then
   nirius &
