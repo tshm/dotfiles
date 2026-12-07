@@ -7,7 +7,7 @@ let
     pname = "vicinae-tailscale-control";
     version = "1.0.0";
     src = ../../x/vicinae/extensions/tailscale;
-    npmDepsHash = "sha256-8In9NQ1StAzn2VSP3naNeymXzjkx/rPL0iBw4fAFops=";
+    npmDepsHash = "sha256-cGIFL6NP8khOn9rGmnQzSs0f3+nOc9ikfVwWN8EyH4o=";
     npmBuildFlags = [ "--" "--out" "dist" ];
     doCheck = true;
     checkPhase = "npm test";

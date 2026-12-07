@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Fixed
+- *(vicinae)* Update the Tailscale extension's Zod dependency to fix CVE-2023-54404.
 - *(x360)* Default niri to the Japanese keyboard layout, retaining US as an alternative without changing other hosts
 - *(vicinae)* Recover stereo even when the full Bluetooth reconnect reports an error, and unmute the headset when switching playback to it.
 - *(vicinae)* Try connecting the headset’s stereo service directly before falling back to a full reconnect. Check PipeWire for an active A2DP stereo output after either attempt, even when BlueZ reports a connection error.
