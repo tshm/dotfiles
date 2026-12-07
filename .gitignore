@@ -17,6 +17,7 @@ CRUSH.md
 .github/chatmodes/
 .kilocodemodes
 result-spi
+/result-agent2
 *.img
 .clavix
 .kilocode
