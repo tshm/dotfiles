@@ -16,7 +16,7 @@ fail() {
 recover_stereo() {
   printf 'Connecting the Bluetooth stereo service on %s…\n' "$name"
   # BlueZ can report busy or already connected while PipeWire brings up stereo.
-  timeout --verbose 10s bluetoothctl connect "$address" "$audio_sink_uuid" ||
+  busctl --system --timeout=8 call org.bluez "$device_path" org.bluez.Device1 ConnectProfile s "$audio_sink_uuid" ||
     printf 'BlueZ did not confirm the connection; checking PipeWire anyway.\n'
   wait_for_stereo
 }
@@ -71,20 +71,27 @@ while read -r _ address name; do
   info=$(bluetoothctl info "$address")
   [[ $info == *"$audio_sink_uuid"* ]] || continue
 
+  objects=$(busctl --system --timeout=5 --list tree org.bluez) || fail 'Could not list BlueZ devices.'
+  device_path=$(awk -v suffix="/dev_${address//:/_}" '$0 ~ suffix "$" {print; exit}' <<< "$objects")
+  [[ -n $device_path ]] || fail "Could not find the BlueZ device for $name."
+
   if ! recover_stereo; then
     printf 'Direct stereo recovery did not work; trying a full reconnect…\n'
     info=$(bluetoothctl info "$address") || fail "Could not check connection status for $name."
     if [[ $info == *'Connected: yes'* ]]; then
       printf 'Disconnecting %s…\n' "$name"
-      timeout --verbose 10s bluetoothctl disconnect "$address" || fail "Could not disconnect $name."
+      busctl --system --timeout=8 call org.bluez "$device_path" org.bluez.Device1 Disconnect ||
+        fail "Could not disconnect $name."
     fi
     printf 'Connecting to %s…\n' "$name"
-    timeout --verbose 15s bluetoothctl connect "$address" || fail "Could not connect to $name. Check that it is awake and in range."
+    busctl --system --timeout=10 call org.bluez "$device_path" org.bluez.Device1 Connect ||
+      printf 'BlueZ did not confirm the full connection; trying stereo anyway.\n'
     recover_stereo || fail 'No active A2DP stereo output appeared for the headset.'
   fi
 
   printf 'Switching playback to %s…\n' "$name"
   pactl set-default-sink "$sink" || fail 'Could not set the headset as the default audio output.'
+  pactl set-sink-mute "$sink" 0 || fail 'Default output switched, but the headset could not be unmuted.'
   streams=$(pactl list short sink-inputs) || fail 'Default output switched, but current playback streams could not be listed.'
   status=0
   while read -r stream current_sink _; do
