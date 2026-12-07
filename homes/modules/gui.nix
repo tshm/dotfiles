@@ -200,6 +200,15 @@ in {
 
         [GroupOrder]
         0=Default
+        1=Meltype
+
+        [Groups/1]
+        Name=Meltype
+        Default Layout=jp
+        DefaultIM=meltype
+
+        [Groups/1/Items/0]
+        Name=meltype
 
       '';
     };

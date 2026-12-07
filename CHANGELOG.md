@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- *(input)* Add Meltype alongside Mozc on `minf`, `x360`, and `usb`. Use `Super+Space` to switch IMEs and `Ctrl+Super+Space` to switch layouts.
+
 ### Fixed
 - *(vicinae)* Update the Tailscale extension's Zod dependency to fix CVE-2023-54404.
 - *(x360)* Default niri to the Japanese keyboard layout, retaining US as an alternative without changing other hosts

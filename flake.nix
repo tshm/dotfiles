@@ -7,6 +7,10 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    nix-meltype = {
+      url = "github:aster-void/nix-meltype";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     twindesk = {
       url = "github:InukaAsith/TwinDesk";
       inputs.nixpkgs.follows = "nixpkgs";

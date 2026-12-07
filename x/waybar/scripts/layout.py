@@ -21,6 +21,6 @@ with subprocess.Popen(
         previous = symbol
         print(json.dumps({
             "text": html.escape(symbol),
-            "tooltip": html.escape(layouts.get(symbol, symbol)) + "\nSuper+Space: cycle layout",
+            "tooltip": html.escape(layouts.get(symbol, symbol)) + "\nCtrl+Super+Space: cycle window layout",
             "class": symbol,
         }), flush=True)
