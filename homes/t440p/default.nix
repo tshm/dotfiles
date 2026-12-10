@@ -20,15 +20,7 @@ let
     inherit pkgs extraSpecialArgs;
     modules = commonModules ++ extraModules;
   };
-  multica = pkgs.runCommand "multica-0.10.0" {
-    src = pkgs.fetchurl {
-      url = "https://github.com/multica-ai/multica/releases/download/v0.10.0/multica-cli-0.10.0-linux-amd64.tar.gz";
-      hash = "sha256-u7O4ndxE3L++8RoPbOF7z0uMqVHSG7FOd6kHto9Mwac=";
-    };
-  } ''
-    mkdir -p "$out/bin"
-    tar -xzf "$src" -C "$out/bin" multica
-  '';
+  multica = pkgs.callPackage ../apps/multica.nix { };
 in {
   "tshm@tp" = mkHome [
     {

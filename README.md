@@ -144,5 +144,10 @@ Development dependencies are managed by [pre-commit](https://pre-commit.com/):
 - local Nix syntax checking via `nix-instantiate --parse`
 - [commitizen](https://github.com/commitizen-tools/commitizen)
 
-This repository also uses [Renovate](https://www.mend.io/free-developer-tools/renovate/)
-to keep dependencies up to date.
+`make update` refreshes the Nix and Devbox locks. `make up` also refreshes app
+releases and pre-commit hooks. Devbox follows the latest releases within the
+ranges in `k8s/devbox.json`; keep the kubectl minor compatible with the cluster.
+
+[Renovate](https://www.mend.io/free-developer-tools/renovate/) proposes updates
+to Kubernetes images, Helm charts, Terraform, and npm for review. These are
+not applied by `make up`.

@@ -3,11 +3,12 @@
 let
   configPath = pathStr:
     config.lib.file.mkOutOfStoreSymlink "/home/${user}/.dotfiles${pathStr}";
-  tailscaleVicinaeExtension = pkgs.buildNpmPackage {
+  tailscaleVicinaeExtension = pkgs.buildNpmPackage rec {
     pname = "vicinae-tailscale-control";
     version = "1.0.0";
     src = ../../x/vicinae/extensions/tailscale;
-    npmDepsHash = "sha256-cGIFL6NP8khOn9rGmnQzSs0f3+nOc9ikfVwWN8EyH4o=";
+    npmDeps = pkgs.importNpmLock { npmRoot = src; };
+    npmConfigHook = pkgs.importNpmLock.npmConfigHook;
     npmBuildFlags = [ "--" "--out" "dist" ];
     doCheck = true;
     checkPhase = "npm test";

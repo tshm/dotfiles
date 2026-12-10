@@ -10,10 +10,12 @@
   ];
   # BlueZ 5.88 fixes A2DP reconnects that discard cached remote endpoints.
   hardware.bluetooth.package =
-    if pkgs.bluez.version != "5.87" then
+    if lib.versionAtLeast pkgs.bluez.version "5.88" then
+      pkgs.bluez
+    else if pkgs.bluez.version != "5.87" then
       throw ''
         BlueZ ${pkgs.bluez.version}: this A2DP backport is only for BlueZ 5.87.
-        Remove the hardware.bluetooth.package override from hosts/minf/default.nix.
+        Update nixpkgs to BlueZ 5.88 or newer.
       ''
     else
       pkgs.bluez.overrideAttrs (old: {

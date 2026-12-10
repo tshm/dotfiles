@@ -1,13 +1,13 @@
 {
   "packages": [
-    "kubectl@1.36.2",
-    "kubeconform@0.7.0",
+    "kubectl@1.36",
+    "kubeconform@latest",
     "kustomize@latest",
-    "k9s@0.51.0",
+    "k9s@latest",
     "cloudflared@latest",
-    "kubernetes-helm@4.2.2",
-    "github:NixOS/nixpkgs/3d46470bb3030020f7e1361f33514854f5bfa86d#oci-cli",
-    "fluxcd@2.8.8"
+    "kubernetes-helm@4",
+    "oci-cli@latest",
+    "fluxcd@2"
   ],
   "shell": {
     "init_hook": ["echo 'Welcome to devbox!' > /dev/null"],
