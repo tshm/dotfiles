@@ -41,6 +41,7 @@ update.%: ./homes/apps/%.nix
 
 .PHONY: all clean dev home-manager hooks-update kanata nix nix-upgrade os resh sd-burn sudo up update xx .git/hooks/pre-commit
 .PHONY: spi.img result-spi installer-iso migration-iso
+.PHONY: vicinae-deps-update
 
 .PHONY: check-config
 check-config:
@@ -92,7 +93,7 @@ check-config:
 
 migration-iso:
 	nix build path:.#nixosConfigurations.migration-installer.config.system.build.isoImage --out-link result-migration-installer
-up: update apphash_update hooks-update
+up: update apphash_update hooks-update vicinae-deps-update
 
 sd-burn: spi.img
 	sudo dd if=spi.img of=${SD_DEV} bs=10MB oflag=dsync status=progress
@@ -144,6 +145,9 @@ update:
 	nix flake update
 	# cd ./homes/modules/node2nix; make
 	cd k8s && devbox update --no-install
+
+vicinae-deps-update:
+	npm --prefix x/vicinae/extensions/tailscale update --package-lock-only --ignore-scripts --no-audit --no-fund
 
 nvim: ~/.local/bin/nvim ~/.config/nvim
 ~/.local/bin/nvim:

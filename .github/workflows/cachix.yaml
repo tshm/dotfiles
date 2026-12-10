@@ -4,11 +4,13 @@ on:
     paths:
       - "flake.lock"
       - "**/*.nix"
+      - "x/vicinae/extensions/tailscale/**"
       - ".github/workflows/cachix.yaml"
   push:
     paths:
       - "flake.lock"
       - "**/*.nix"
+      - "x/vicinae/extensions/tailscale/**"
       - ".github/workflows/cachix.yaml"
 
 env:
