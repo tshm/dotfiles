@@ -56,6 +56,10 @@ graphify:
 hermes:
 	curl -fsSL https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.sh | bash
 
+.PHONY: hermes-spi
+hermes-spi:
+	./hermes-spi --install-spi-wrapper
+
 .PHONY: multica
 multica:
 	curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.sh | bash

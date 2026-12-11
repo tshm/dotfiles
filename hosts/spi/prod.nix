@@ -30,6 +30,24 @@
     hostName = "spi";
     interfaces.eth0.useDHCP = true;
 
+    # Match before Tailscale's INPUT jump so no other interface can reach the Webapp.
+    firewall.extraCommands = ''
+      iptables -C INPUT ! -i lo -p tcp --dport 9120 -j DROP 2>/dev/null ||
+        iptables -I INPUT 1 ! -i lo -p tcp --dport 9120 -j DROP
+      ip6tables -C INPUT ! -i lo -p tcp --dport 9120 -j DROP 2>/dev/null ||
+        ip6tables -I INPUT 1 ! -i lo -p tcp --dport 9120 -j DROP
+      iptables -C INPUT -i eth0 -s 192.168.1.0/24 -d 192.168.1.113 -p tcp --dport 9120 -j ACCEPT 2>/dev/null ||
+        iptables -I INPUT 1 -i eth0 -s 192.168.1.0/24 -d 192.168.1.113 -p tcp --dport 9120 -j ACCEPT
+      iptables -C INPUT -i tailscale0 -s 100.64.0.0/10 -d 100.69.100.55 -p tcp --dport 9120 -j ACCEPT 2>/dev/null ||
+        iptables -I INPUT 1 -i tailscale0 -s 100.64.0.0/10 -d 100.69.100.55 -p tcp --dport 9120 -j ACCEPT
+    '';
+    firewall.extraStopCommands = ''
+      iptables -D INPUT -i tailscale0 -s 100.64.0.0/10 -d 100.69.100.55 -p tcp --dport 9120 -j ACCEPT 2>/dev/null || true
+      iptables -D INPUT -i eth0 -s 192.168.1.0/24 -d 192.168.1.113 -p tcp --dport 9120 -j ACCEPT 2>/dev/null || true
+      iptables -D INPUT ! -i lo -p tcp --dport 9120 -j DROP 2>/dev/null || true
+      ip6tables -D INPUT ! -i lo -p tcp --dport 9120 -j DROP 2>/dev/null || true
+    '';
+
     # useNetworkd = false;
     # interfaces = {
     #   eth0 = {
