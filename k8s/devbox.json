@@ -7,7 +7,7 @@
     "cloudflared@latest",
     "kubernetes-helm@4",
     "oci-cli@latest",
-    "fluxcd@2"
+    "fluxcd@2.10.1"
   ],
   "shell": {
     "init_hook": ["echo 'Welcome to devbox!' > /dev/null"],
