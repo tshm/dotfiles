@@ -19,11 +19,11 @@ repos:
         language: system
         files: \.nix$
   - repo: https://github.com/commitizen-tools/commitizen
-    rev: v4.15.1
+    rev: v4.20.1
     hooks:
       - id: commitizen
   - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: v0.11.0.1
+    rev: v0.11.0.1-1
     hooks:
       - id: shellcheck
         files: ^(bkup/.*\.sh|x/.*\.sh)$
