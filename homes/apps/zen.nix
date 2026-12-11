@@ -5,7 +5,7 @@ let
   src = pkgs.fetchurl {
     url = "https://github.com/zen-browser/desktop/releases/latest/download/zen-x86_64.AppImage";
     # sha256 = pkgs.lib.fakeSha256;
-    sha256 = "sha256-lsYhOJlevF8T/XyXvsighxhIvHjdcy3MiImOQBBAVkQ=";
+    sha256 = "sha256-tniCEXAaTZNDDgwWVK1EEAJYvrZxNrGAR8UOSk8j70Y=";
   };
   appimageContents = pkgs.appimageTools.extract { inherit pname version src; };
 in pkgs.appimageTools.wrapType2 {
