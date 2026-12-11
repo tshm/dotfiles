@@ -18,7 +18,7 @@ spec:
     spec:
       containers:
         - name: webdl
-          image: ghcr.io/tshm/webdl/webdl:latest@sha256:550817b68a756abf2a1438ab41445fe89cef0970cfc48d580c618cbf41174795
+          image: ghcr.io/tshm/webdl/webdl:latest@sha256:5b9c369f322a8ed52c84ca88083b2e504210a200883af7fb8fb3c7fe32629d2f
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
