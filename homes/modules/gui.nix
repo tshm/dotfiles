@@ -184,6 +184,7 @@ in {
         AutoSavePeriod=30
 
       '';
+      # Fcitx uses the first item in each group when the IME is inactive.
       "fcitx5/profile".text = ''
         [Groups/0]
         # Group Name
@@ -194,6 +195,9 @@ in {
         DefaultIM=mozc
 
         [Groups/0/Items/0]
+        Name=keyboard-jp
+
+        [Groups/0/Items/1]
         # Name
         Name=mozc
         # Layout
@@ -209,6 +213,9 @@ in {
         DefaultIM=meltype
 
         [Groups/1/Items/0]
+        Name=keyboard-jp
+
+        [Groups/1/Items/1]
         Name=meltype
 
       '';
