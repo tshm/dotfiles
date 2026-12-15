@@ -5,9 +5,11 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- *(vicinae)* Add **Take Screenshot** to capture a selected region, save it to `~/Pictures/Screenshots`, and copy it to the clipboard.
 - *(input)* Add Meltype alongside Mozc on `minf`, `x360`, and `usb`. Use `Super+Space` to switch IMEs and `Ctrl+Super+Space` to switch layouts.
 - *(agent)* Add an SPI Hermes launcher wrapper that applies the launcher ownership fix before running Hermes
 - *(spi)* Restrict Webapp port 9120 to localhost, the LAN, and Tailscale clients
+- *(vicinae)* Add **Take Screenshot** to capture a selected region, save it to `~/Pictures/Screenshots`, and copy it to the clipboard
 
 ### Fixed
 - *(vicinae)* Update the Tailscale extension's Zod dependency to fix CVE-2023-54404.
