@@ -6,16 +6,26 @@ let
   platformSystem = pkgs.stdenv.hostPlatform.system;
   emojiCli = inputs.emoji-cli;
   zshSsh = inputs.zsh-ssh;
+  lmsuggest = pkgs.rustPlatform.buildRustPackage {
+    pname = "lmsuggest";
+    version = (builtins.fromTOML (builtins.readFile "${inputs.lmsuggest}/Cargo.toml")).package.version;
+    src = inputs.lmsuggest;
+    cargoLock.lockFile = "${inputs.lmsuggest}/Cargo.lock";
+    nativeBuildInputs = [ pkgs.pkg-config ];
+    buildInputs = [ pkgs.sqlite ];
+  };
   markitdown = pkgs.python3Packages.markitdown.overridePythonAttrs (old: {
-    dependencies = old.dependencies ++ lib.concatMap
-      (format: pkgs.python3Packages.markitdown.optional-dependencies.${format})
-      [ "docx" "xlsx" "pptx" ];
+    dependencies = old.dependencies ++ lib.concatMap (format:
+      pkgs.python3Packages.markitdown.optional-dependencies.${format}) [
+        "docx"
+        "xlsx"
+        "pptx"
+      ];
   });
   compiledZshPlugins = pkgs.runCommand "compiled-zsh-plugins" {
     nativeBuildInputs = [ pkgs.zsh ];
   } ''
     mkdir -p $out
-    cp -r ${pkgs.zsh-autosuggestions} $out/autosuggestions
     cp -r ${pkgs.zsh-history-search-multi-word} $out/history-search-multi-word
     cp -r ${pkgs.zsh-fast-syntax-highlighting} $out/fast-syntax-highlighting
     cp -r ${pkgs.zsh-autopair} $out/autopair
@@ -29,8 +39,6 @@ let
     chmod -R u+w $out
 
     zsh -fc '
-    zcompile $out/autosuggestions/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh
-    zcompile $out/autosuggestions/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
     zcompile $out/history-search-multi-word/share/zsh/zsh-history-search-multi-word/history-search-multi-word.plugin.zsh
     zcompile $out/fast-syntax-highlighting/share/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
     zcompile $out/autopair/share/zsh/zsh-autopair/autopair.zsh
@@ -89,6 +97,7 @@ in {
       pkgs.fastfetch
       pkgs.ncdu
       # shelltools
+      lmsuggest
       pkgs.python3
       pkgs.pipx
       markitdown
@@ -343,8 +352,7 @@ in {
           prepend_previewers = [
             {
               url = "*.{docx,xlsx,pptx}";
-              run = ''
-                piper -- ${lib.getExe' markitdown "markitdown"} "$1"'';
+              run = ''piper -- ${lib.getExe' markitdown "markitdown"} "$1"'';
             }
             {
               url = "*.epub";
@@ -465,9 +473,14 @@ in {
         # Create tmux socket directory if it doesn't exist
         [ -n "$XDG_RUNTIME_DIR" ] && mkdir -p "$XDG_RUNTIME_DIR/tmux-$(id -u)" 2>/dev/null
 
-        source ${compiledZshPlugins}/autosuggestions/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh
         source ${compiledZshPlugins}/history-search-multi-word/share/zsh/zsh-history-search-multi-word/history-search-multi-word.plugin.zsh
         source ${compiledZshPlugins}/fast-syntax-highlighting/share/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
+
+        # Register after highlighting to avoid recursive zle-line-finish hooks.
+        bindkey -e # Match zshrc even when inherited VISUAL selects viins.
+        hash lmsuggest=${lmsuggest}/bin/lmsuggest
+        eval "$(lmsuggest init zsh)"
+
         source ${compiledZshPlugins}/autopair/share/zsh/zsh-autopair/autopair.zsh
 
         fpath+=(${compiledZshPlugins}/pure/share/zsh/site-functions)
@@ -518,6 +531,8 @@ in {
         }
 
         source ~/.dotfiles/zsh/zshrc
+        # zshrc prepends ~/.local/bin and clears the command hash.
+        path=(${lmsuggest}/bin $path)
         # zprof
       '';
       loginExtra = ''

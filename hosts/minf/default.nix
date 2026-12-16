@@ -26,7 +26,7 @@
           })
         ];
       });
-  services.orca.enable = true;
+  environment.systemPackages = [ (import ../../homes/apps/orca-ide.nix { inherit pkgs; }) ];
   programs.twindesk = {
     enable = true;
     inherit user;
