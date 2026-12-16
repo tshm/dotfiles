@@ -110,6 +110,7 @@ in
   };
   services.displayManager.gdm.enable = false;
   services.desktopManager.gnome.enable = false;
+  services.gnome.at-spi2-core.enable = true;
   security.rtkit.enable = true;
   services.pulseaudio.enable = false;
   services.pipewire = {

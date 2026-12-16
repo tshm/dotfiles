@@ -26,6 +26,7 @@
           })
         ];
       });
+  services.orca.enable = true;
   programs.twindesk = {
     enable = true;
     inherit user;
