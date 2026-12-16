@@ -78,8 +78,8 @@
       }
     },
     "github:NixOS/nixpkgs/nixpkgs-unstable": {
-      "last_modified": "2026-12-08T14:15:20Z",
-      "resolved": "github:NixOS/nixpkgs/9215894a320ddc5c43b6bae70a5aee66b7fe061a?lastModified=1796739320&narHash=sha256-rBwpUr767wnbGsb%2F7X%2BEfDzkbY%2F%2FHPduw1gSK2M5jGI%3D"
+      "last_modified": "2026-12-14T13:55:37Z",
+      "resolved": "github:NixOS/nixpkgs/898d20eb25585b8c1943adfe41b3da52a14f4575?lastModified=1797256537&narHash=sha256-QIzgOLs%2Fp0uKpRZtU7d%2F7knPZcySQOLh6c7C5qun2bg%3D"
     },
     "k9s@latest": {
       "last_modified": "2026-12-08T14:15:20Z",
@@ -299,8 +299,8 @@
       }
     },
     "oci-cli@latest": {
-      "last_modified": "2026-12-08T14:15:20Z",
-      "resolved": "github:NixOS/nixpkgs/9215894a320ddc5c43b6bae70a5aee66b7fe061a#oci-cli",
+      "last_modified": "2026-12-11T21:24:11Z",
+      "resolved": "github:NixOS/nixpkgs/5845f98838c97f955775009bea141c8e442b692c#oci-cli",
       "source": "devbox-search",
       "version": "3.97.1",
       "systems": {
@@ -308,43 +308,43 @@
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/acqn2miqa26sp203hpr3abn91jbvhn60-oci-cli-3.97.1",
+              "path": "/nix/store/zrjzccwkld01gs8yyhj8bph8agbqi4zg-oci-cli-3.97.1",
               "default": true
             },
             {
               "name": "dist",
-              "path": "/nix/store/inf0v0sbq3rjc6d560hjv2ymsjp77ra4-oci-cli-3.97.1-dist"
+              "path": "/nix/store/i8h8x336r38rbghn3b9hh1halhbf57gs-oci-cli-3.97.1-dist"
             }
           ],
-          "store_path": "/nix/store/acqn2miqa26sp203hpr3abn91jbvhn60-oci-cli-3.97.1"
+          "store_path": "/nix/store/zrjzccwkld01gs8yyhj8bph8agbqi4zg-oci-cli-3.97.1"
         },
         "aarch64-linux": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/rilyz3d8hafk3bgnfqpaavny71glzxlh-oci-cli-3.97.1",
+              "path": "/nix/store/gpzvw6bahz87dahcmgpnfvwsqdmx3zpa-oci-cli-3.97.1",
               "default": true
             },
             {
               "name": "dist",
-              "path": "/nix/store/br7jshmg32f6ss167mmpchzh778505yf-oci-cli-3.97.1-dist"
+              "path": "/nix/store/wf7lvfxh290rsk8w74spkpdr36brkncw-oci-cli-3.97.1-dist"
             }
           ],
-          "store_path": "/nix/store/rilyz3d8hafk3bgnfqpaavny71glzxlh-oci-cli-3.97.1"
+          "store_path": "/nix/store/gpzvw6bahz87dahcmgpnfvwsqdmx3zpa-oci-cli-3.97.1"
         },
         "x86_64-linux": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/8vkv6iw7fwin5i4xn4spbnpdprjrjshx-oci-cli-3.97.1",
+              "path": "/nix/store/nhair77v07wqxbb5dmmfmar94wrnq6zl-oci-cli-3.97.1",
               "default": true
             },
             {
               "name": "dist",
-              "path": "/nix/store/wxqli9fi2fxjrf09jr1mvpl5dazibi2d-oci-cli-3.97.1-dist"
+              "path": "/nix/store/g4b7bdgxl485n2n9xcvvwdffsr3vbp42-oci-cli-3.97.1-dist"
             }
           ],
-          "store_path": "/nix/store/8vkv6iw7fwin5i4xn4spbnpdprjrjshx-oci-cli-3.97.1"
+          "store_path": "/nix/store/nhair77v07wqxbb5dmmfmar94wrnq6zl-oci-cli-3.97.1"
         }
       }
     }
