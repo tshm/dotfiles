@@ -6,14 +6,6 @@ let
   platformSystem = pkgs.stdenv.hostPlatform.system;
   emojiCli = inputs.emoji-cli;
   zshSsh = inputs.zsh-ssh;
-  lmsuggest = pkgs.rustPlatform.buildRustPackage {
-    pname = "lmsuggest";
-    version = (builtins.fromTOML (builtins.readFile "${inputs.lmsuggest}/Cargo.toml")).package.version;
-    src = inputs.lmsuggest;
-    cargoLock.lockFile = "${inputs.lmsuggest}/Cargo.lock";
-    nativeBuildInputs = [ pkgs.pkg-config ];
-    buildInputs = [ pkgs.sqlite ];
-  };
   markitdown = pkgs.python3Packages.markitdown.overridePythonAttrs (old: {
     dependencies = old.dependencies ++ lib.concatMap (format:
       pkgs.python3Packages.markitdown.optional-dependencies.${format}) [
@@ -97,7 +89,6 @@ in {
       pkgs.fastfetch
       pkgs.ncdu
       # shelltools
-      lmsuggest
       pkgs.python3
       pkgs.pipx
       markitdown
@@ -475,12 +466,6 @@ in {
 
         source ${compiledZshPlugins}/history-search-multi-word/share/zsh/zsh-history-search-multi-word/history-search-multi-word.plugin.zsh
         source ${compiledZshPlugins}/fast-syntax-highlighting/share/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
-
-        # Register after highlighting to avoid recursive zle-line-finish hooks.
-        bindkey -e # Match zshrc even when inherited VISUAL selects viins.
-        hash lmsuggest=${lmsuggest}/bin/lmsuggest
-        eval "$(lmsuggest init zsh)"
-
         source ${compiledZshPlugins}/autopair/share/zsh/zsh-autopair/autopair.zsh
 
         fpath+=(${compiledZshPlugins}/pure/share/zsh/site-functions)
@@ -531,8 +516,6 @@ in {
         }
 
         source ~/.dotfiles/zsh/zshrc
-        # zshrc prepends ~/.local/bin and clears the command hash.
-        path=(${lmsuggest}/bin $path)
         # zprof
       '';
       loginExtra = ''

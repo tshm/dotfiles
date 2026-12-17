@@ -37,10 +37,6 @@
       url = "github:sunlei/zsh-ssh";
       flake = false;
     };
-    lmsuggest = {
-      url = "github:tshm/lmsuggest";
-      flake = false;
-    };
     # extras
     # quickshell = {
     #   url = "github:outfoxxed/quickshell";

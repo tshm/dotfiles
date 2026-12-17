@@ -244,22 +244,6 @@
         "type": "github"
       }
     },
-    "lmsuggest": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1797397592,
-        "narHash": "sha256-qFiJTCN0V5lehKslmv193xudEu82rh74vQHIsHmXB0s=",
-        "owner": "tshm",
-        "repo": "lmsuggest",
-        "rev": "31d6c9c8ac0cd707a7791b4de75edeb02ec65034",
-        "type": "github"
-      },
-      "original": {
-        "owner": "tshm",
-        "repo": "lmsuggest",
-        "type": "github"
-      }
-    },
     "localias": {
       "inputs": {
         "flake-compat": "flake-compat",
@@ -543,7 +527,6 @@
         "emoji-cli": "emoji-cli",
         "home-manager": "home-manager",
         "hunk": "hunk",
-        "lmsuggest": "lmsuggest",
         "localias": "localias",
         "mango": "mango",
         "nix-index-database": "nix-index-database",
