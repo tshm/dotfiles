@@ -17,6 +17,7 @@ CRUSH.md
 .github/chatmodes/
 .kilocodemodes
 result-spi
+/result-agent2
 *.img
 .clavix
 .kilocode
@@ -30,3 +31,5 @@ scripts/__pycache__/
 
 # graft's local graph cache — regenerable, not committed (run `graft build`).
 /graft/
+result-installer
+.trail
