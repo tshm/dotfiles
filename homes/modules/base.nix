@@ -152,9 +152,9 @@ in {
         misc = {
           pre_sudo = true;
           assume_yes = true;
-          no_retry = true;
-          no_self_update = true;
+          ask_retry = false;
           disable = [
+            "self_update"
             "node"
             "nix"
             "home_manager"
