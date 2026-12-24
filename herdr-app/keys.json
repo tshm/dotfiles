@@ -1,0 +1,10 @@
+{
+  "layout:main-navigation": {
+    "ctrl-tab": "tab-history.next",
+    "ctrl-shift-tab": "tab-history.prev"
+  },
+  "mod:space-switcher": {
+    "ctrl-tab": "space-switcher.next",
+    "ctrl-shift-tab": "space-switcher.prev"
+  }
+}

@@ -160,6 +160,10 @@ resh:
 	curl -fsSL https://raw.githubusercontent.com/curusarn/resh/master/scripts/rawinstall.sh | bash
 
 ifdef ISWSL
+.PHONY: herdr-app
+herdr-app:
+	python3 herdr-app/install.py --wsl
+
 REPO:=jtroo/kanata
 .PHONY: kanata
 kanata:

@@ -1,4 +1,4 @@
-{ user, config, pkgs, ... }@args:
+{ user, config, pkgs, lib, ... }@args:
 
 let
   configPath = pathStr:
@@ -269,6 +269,12 @@ in {
     };
   };
   home = {
+    # Herdr rewrites its configuration, so keep writable copies instead of links.
+    activation.herdrSwitcher = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      if [[ -f "${config.xdg.configHome}/herdr-app/keys.json" ]]; then
+        run ${pkgs.python3}/bin/python3 "$HOME/.dotfiles/herdr-app/install.py" "${config.xdg.configHome}/herdr-app"
+      fi
+    '';
     pointerCursor.enable = true;
     packages = [
       (pkgs.callPackage ../apps/zen.nix { inherit pkgs; })
