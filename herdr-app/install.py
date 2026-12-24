@@ -29,11 +29,17 @@ def install(home):
     layout = Path('layouts/main-navigation.json')
     first = not (home / layout).exists()
     files = {}
-    for mod in ('tab-history', 'space-switcher', 'subscription-limits'):
-        # Herdr must see place:none before it discovers the view.
-        for name in ('mod.json', 'main.js'):
-            path = Path('mods') / mod / name
-            files[path] = (SOURCE / path).read_bytes()
+    for mod in ('tab-history', 'space-switcher', 'subscription-limits',
+                'herdr-md', 'preview-plus', 'files-plus', 'reviewer'):
+        folder = SOURCE / 'mods' / mod
+        # Publish placement before discovery and the entry point after its assets.
+        manifest = folder / 'mod.json'
+        entry = folder / 'main.js'
+        files[manifest.relative_to(SOURCE)] = manifest.read_bytes()
+        for asset in folder.rglob('*'):
+            if asset not in (manifest, entry) and asset.is_file():
+                files[asset.relative_to(SOURCE)] = asset.read_bytes()
+        files[entry.relative_to(SOURCE)] = entry.read_bytes()
     files[layout] = (SOURCE / layout).read_bytes()
     if changed:
         files[Path('keys.json')] = (json.dumps(bindings, ensure_ascii=False, indent=2) + '\n').encode()

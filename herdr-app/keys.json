@@ -1,5 +1,9 @@
 {
   "layout:main-navigation": {
+    "ctrl-alt-m": {
+      "command": "pane.split",
+      "args": { "direction": "right", "mod": "herdr-md", "props": { "pick": true } }
+    },
     "ctrl-tab": "tab-history.next",
     "ctrl-shift-tab": "tab-history.prev"
   },

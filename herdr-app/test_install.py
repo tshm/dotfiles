@@ -20,6 +20,9 @@ def test_install():
         assert merged['layout:main-navigation']['ctrl-shift-tab'] == 'tab-history.prev'
         assert merged['mod:space-switcher']['ctrl-tab'] == 'space-switcher.next'
         assert next(home.glob('backup-*/keys.json')).read_text() == original
+        for asset in ('herdr-md/render/render.mjs', 'preview-plus/mermaid.bundle.js',
+                      'files-plus/tree.js', 'reviewer/dialog.js'):
+            assert (home / 'mods' / asset).read_bytes() == (Path(__file__).parent / 'mods' / asset).read_bytes()
         mod = home / 'mods/space-switcher/main.js'
         expected = mod.read_bytes()
         mod.write_text('local edit')

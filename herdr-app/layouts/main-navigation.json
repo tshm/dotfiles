@@ -369,19 +369,26 @@
                       "children": [
                         {
                           "id": "files",
-                          "type": "block",
-                          "content": {
-                            "mod": "files",
-                            "props": {
-                              "bare": true
+                          "type": "stack",
+                          "active": "files-plus-tree",
+                          "children": [
+                            {
+                              "id": "files-plus-tree",
+                              "type": "block",
+                              "content": { "mod": "files-plus", "props": { "previewStack": "files" } }
+                            },
+                            {
+                              "id": "preview-plus",
+                              "type": "block",
+                              "content": { "mod": "preview-plus", "props": { "previewStack": "files" } }
                             }
-                          }
+                          ]
                         },
                         {
                           "id": "changes",
                           "type": "block",
                           "content": {
-                            "mod": "changes",
+                            "mod": "reviewer",
                             "props": {
                               "bare": true
                             }
