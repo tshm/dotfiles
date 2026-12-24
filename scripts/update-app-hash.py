@@ -216,7 +216,37 @@ def replace_string_assignment(line, pattern, value):
     return f'{match.group(1)}"{value}"{match.group(3)}\n'
 
 
+def update_herdr_core(path):
+    release = fetch_json("https://releases.herdr.dev/core/latest.json")
+    version = release.get("version", "")
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+        raise RuntimeError(f"invalid Herdr Core version: {version!r}")
+
+    original = updated = path.read_text()
+    pins = {"version": version}
+    for arch in ("x86_64", "aarch64"):
+        target = f"linux-{arch}"
+        digest = release.get("targets", {}).get(target, {}).get("sha256", "")
+        if not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise RuntimeError(f"missing or invalid Herdr Core hash for {target}")
+        pins[f"{arch}-linux"] = digest
+
+    for key, value in pins.items():
+        updated, count = re.subn(
+            rf'(?m)^([ \t]*{key}\s*=\s*)"[^"]+";', rf'\g<1>"{value}";', updated
+        )
+        if count != 1:
+            raise RuntimeError(f"{path}: expected one {key} assignment")
+
+    if updated != original:
+        path.write_text(updated)
+    print(f"Herdr Core {version} in {path}")
+
+
 def update_file(path):
+    if path.name == "herdr-core.nix":
+        return update_herdr_core(path)
+
     lines, url, url_line, version, version_line, hash_line, current_hash = read_package(path)
     new_hash, new_version, new_url = hash_from_url(url, version, current_hash)
     changed = False

@@ -89,6 +89,7 @@ in {
       pkgs.fastfetch
       pkgs.ncdu
       # shelltools
+      (pkgs.callPackage ../apps/herdr-core.nix { })
       pkgs.python3
       pkgs.pipx
       markitdown
