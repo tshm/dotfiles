@@ -36,6 +36,13 @@ omfm:
 herdr:
 	curl -fsSL https://herdr.dev/install.sh | sh
 
+.PHONY: orchestrate
+orchestrate:
+	dest="$$HOME/.omp/agent/skills/orchestrate"
+	mkdir -p "$$dest"
+	src="$(CURDIR)/skills/orchestrate/SKILL.md"
+	[[ "$$src" -ef "$$dest/SKILL.md" ]] || ln -s "$$src" "$$dest/SKILL.md"
+
 .PHONY: ponytail
 ponytail:
 	omp install git:github.com/DietrichGebert/ponytail
