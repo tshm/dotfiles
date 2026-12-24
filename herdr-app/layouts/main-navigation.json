@@ -267,6 +267,16 @@
           }
         },
         {
+          "id": "subscription-limits",
+          "type": "block",
+          "content": {
+            "mod": "subscription-limits"
+          },
+          "size": {
+            "px": 100
+          }
+        },
+        {
           "id": "sidebar-footer",
           "type": "block",
           "content": {

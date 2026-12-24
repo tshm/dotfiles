@@ -29,7 +29,7 @@ def install(home):
     layout = Path('layouts/main-navigation.json')
     first = not (home / layout).exists()
     files = {}
-    for mod in ('tab-history', 'space-switcher'):
+    for mod in ('tab-history', 'space-switcher', 'subscription-limits'):
         # Herdr must see place:none before it discovers the view.
         for name in ('mod.json', 'main.js'):
             path = Path('mods') / mod / name

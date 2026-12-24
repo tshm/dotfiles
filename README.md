@@ -41,13 +41,19 @@ manages `~/.config/home-manager/flake.nix` as a symlink to
 discover this repository and select the configuration by username and hostname;
 `--flake` still overrides that default. Keep the checkout at `~/.dotfiles`.
 
-### Herdr tab switcher
+### Herdr tab switcher and subscription limits
 
 Start Herdr once to create its default keys, then run `make` on Linux desktops
 using `homes/modules/gui.nix`, or `make herdr-app` in WSL for the Windows app.
 Repeat the same command after pulling updates. If Herdr wasn't running during
 installation, select `main-navigation` with Ctrl+Shift+L. Hold Ctrl and press
 Tab or Shift+Tab to cycle across spaces, then release Ctrl to switch.
+
+The sidebar above the footer shows Codex subscription usage and time until
+reset. Every five minutes it queries ChatGPT directly using Python 3 and
+the current Codex login in `$CODEX_HOME/auth.json` (default `~/.codex/auth.json`).
+On Windows, both must be available in the default WSL distribution.
+If the token expires, sign in to Codex again.
 
 Existing shortcuts win on conflicts. Changed files are backed up under
 `backup-*` in the app's configuration folder. Space colors and history stay local.
