@@ -279,6 +279,7 @@ in {
     packages = [
       (pkgs.callPackage ../apps/zen.nix { inherit pkgs; })
       pkgs.beeper
+      pkgs.herdr-desktop
       pkgs.wezterm
       pkgs.appimage-run
       pkgs.catppuccin-gtk

@@ -10,6 +10,7 @@ All notable changes to this project will be documented in this file.
 - *(agent)* Add an SPI Hermes launcher wrapper that applies the launcher ownership fix before running Hermes
 - *(spi)* Restrict Webapp port 9120 to localhost, the LAN, and Tailscale clients
 - *(vicinae)* Add **Take Screenshot** to capture a selected region, save it to `~/Pictures/Screenshots`, and copy it to the clipboard
+- *(gui)* Add Herdr Desktop and launch it in Mango sessions instead of WezTerm
 
 ### Fixed
 - *(vicinae)* Update the Tailscale extension's Zod dependency to fix CVE-2023-54404.
