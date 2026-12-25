@@ -8,6 +8,8 @@
     nixos-hardware.nixosModules.common-cpu-intel
     nixos-hardware.nixosModules.common-gpu-intel
   ];
+  services.auto-cpufreq.enable = lib.mkForce false;
+  powerManagement.cpuFreqGovernor = "powersave";
   # BlueZ 5.88 fixes A2DP reconnects that discard cached remote endpoints.
   hardware.bluetooth.package =
     if lib.versionAtLeast pkgs.bluez.version "5.88" then
