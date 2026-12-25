@@ -1,7 +1,7 @@
 {
   "packages": [
     "kubectl@1.36",
-    "kubeconform@latest",
+    "kubeconform@0.8.0",
     "kustomize@latest",
     "k9s@latest",
     "cloudflared@latest",
