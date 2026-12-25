@@ -53,7 +53,11 @@ Hold Ctrl and press
 Tab or Shift+Tab to cycle across spaces, then release Ctrl to switch.
 
 The sidebar above the footer shows Codex subscription usage and time until
-reset. Every five minutes it queries ChatGPT directly using Python 3 and
+reset. Below 160 px, the Codex icon sits above one pie per limit, in the
+same order. Fill shows **remaining** quota rounded to the nearest quarter.
+Hover over a bar or pie to see the period, percentages remaining and used,
+and the reset countdown and local time. Hover over the Codex icon for all limits.
+Every five minutes the sidebar queries ChatGPT directly using Python 3 and
 the current Codex login in `$CODEX_HOME/auth.json` (default `~/.codex/auth.json`).
 On Windows, both must be available in the default WSL distribution.
 If the token expires, sign in to Codex again.
