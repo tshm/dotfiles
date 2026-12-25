@@ -1,9 +1,25 @@
 import { View, div } from 'gpui-kit';
 import { h_flex, v_flex, ScrollHandle } from 'gpui-base';
-import { checking, closeOverlay, focused, layoutOptions, nextCommand, panes, props, run, shared, spaces, theme } from 'herdr';
+import { checking, closeOverlay, focused, layoutOptions, nextCommand, panes, props, run, settings, shared, spaces, terminalRows, theme } from 'herdr';
 
 // Match sheet-side's stronger swatches when space marks use letters.
 const strong = { ansi6: '#1b8a7e', ansi3: '#c8653a', ansi4: '#3f74d9', ansi5: '#7461e0', ansi2: '#2f8f55', ansi1: '#c24f84' };
+
+function preview(pane, t) {
+  const box = v_flex().flex_1().min_w(0).h_full().overflow_hidden().rounded(8).bg(t.background).p(10);
+  const terminal = pane?.shown || pane?.terminal;
+  const scroll = pane?.scroll;
+  const end = scroll ? scroll.offset + scroll.len : terminal && terminalRows(terminal, 0, 0)?.total;
+  const count = Math.min(25, scroll?.len ?? end);
+  const rows = end != null && terminalRows(terminal, end - count, count)?.rows;
+  if (!rows) return box.text_color(t.muted).child('Preview unavailable');
+  box.font_family(settings().font_family || 'monospace').text_size(10);
+  for (const row of rows) {
+    const text = row.cells.map(cell => cell.text || ' ').join('').trimEnd();
+    box.child(div().flex_none().h(13).truncate().child(text));
+  }
+  return box;
+}
 
 export default class Switcher extends View {
   init(_, cx) {
@@ -12,6 +28,7 @@ export default class Switcher extends View {
     const history = new Map((p.visits || []).map((v, i) => [v.tab, { ...v, rank: i }]));
     const current = focused()?.tab;
     this.cards = spaces().flatMap(s => s.tabs.map(t => ({ space: s.id, name: s.name, tab: t.id,
+      host: s.machine || 'local',
       label: t.named ? t.name : `Tab ${t.index}`, pane: history.get(t.id)?.pane,
       rank: t.id === current ? -1 : history.get(t.id)?.rank ?? history.size })));
     this.cards.sort((a, b) => a.rank - b.rank);
@@ -57,10 +74,12 @@ export default class Switcher extends View {
       byId.set(p.pane, p);
       if (!first.has(p.tab)) first.set(p.tab, p);
     }
-    const list = v_flex().id('switch-list').flex_1().min_h(0).overflow_y_scrollbar().mode('hover').track_scroll(this.scroll);
+    const list = v_flex().id('switch-list').w(440).h_full().min_h(0).overflow_y_scrollbar().mode('hover').track_scroll(this.scroll);
+    let selectedPane;
     for (const c of this.cards) {
       const selected = c === this.cards[this.at], state = status.get(c.tab);
       const pane = byId.get(c.pane) ?? first.get(c.tab);
+      if (selected) selectedPane = pane;
       const program = pane?.name || pane?.program?.name || pane?.mod || '';
       const key = colors[c.space] ?? 'ansi6';
       const color = key.startsWith('#') ? key : (letters && strong[key]) || t[key] || t.ansi6;
@@ -68,9 +87,12 @@ export default class Switcher extends View {
         .border_color(selected ? t.accent : t.popover).bg(selected ? t.hover : t.popover)
         .cursor_pointer().on_click(() => this.finish(c))
         .child(div().w(6).h(26).rounded(3).flex_none().bg(color))
-        .child(div().w(172).truncate().font_semibold().child(c.name))
-        .child(div().flex_1().truncate().text_color(selected ? t.accent : t.foreground).child(c.label))
-        .child(div().w(140).truncate().text_color(t.muted).child(program))
+        .child(v_flex().w(120).flex_none()
+          .child(div().truncate().font_semibold().child(c.name))
+          .child(div().truncate().text_size(12).text_color(t.muted).child(c.host)))
+        .child(v_flex().flex_1().min_w(0)
+          .child(div().truncate().text_color(selected ? t.accent : t.foreground).child(c.label))
+          .child(div().truncate().text_size(12).text_color(t.muted).child(program)))
         .child(div().w(90).text_size(12).text_color(t[state] || t.muted).child(state === 'blocked' ? 'Needs you' : state || 'Terminal'))
         .child(div().w(12).text_color(t.accent).child(selected ? '›' : '')));
     }
@@ -88,7 +110,7 @@ export default class Switcher extends View {
       .child(h_flex().h(20).flex_none().px(12).items_center()
         .child(div().flex_1().font_semibold().child('Switch tabs'))
         .child(div().text_color(t.muted).child(`${n ? this.at + 1 : 0} / ${n}`)))
-      .child(list)
+      .child(h_flex().flex_1().min_h(0).gap(12).child(list).child(preview(selectedPane, t)))
       .child(div().h(20).flex_none().px(12).text_size(12).text_color(t.muted).child('↑ ↓  Navigate     Release Ctrl or Enter  Select     Esc  Cancel'));
   }
 }

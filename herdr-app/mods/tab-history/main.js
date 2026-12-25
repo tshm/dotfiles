@@ -10,7 +10,7 @@ export default class TabHistory extends View {
       for (;;) {
         const command = await nextCommand();
         const count = spaces().reduce((sum, s) => sum + s.tabs.length, 0);
-        openOverlay({ mod: 'space-switcher', kind: 'dialog', width: 720, height: 84 + count * 44,
+        openOverlay({ mod: 'space-switcher', kind: 'dialog', width: 1080, height: 84 + Math.min(12, Math.max(8, count)) * 44,
           props: { visits: this.visits, reverse: command === 'prev' } });
       }
     });
