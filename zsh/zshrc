@@ -140,3 +140,23 @@ source ~/.dotfiles/zsh/alias.zsh
 if [ -f ~/.zshrc.local ]; then
   source ~/.zshrc.local
 fi
+
+# Herdr panes can predate the desktop. Stop checking once a display exists.
+if [[ -n $HC_TERMINAL_ID && -z $WAYLAND_DISPLAY && -z $DISPLAY && -n $commands[systemctl] ]]; then
+  autoload -Uz add-zsh-hook
+  _herdr_display() {
+    local entry
+    if [[ -z $WAYLAND_DISPLAY && -z $DISPLAY ]]; then
+      systemctl --user show-environment | while IFS= read -r entry; do
+        case $entry in
+          WAYLAND_DISPLAY=*|DISPLAY=*|XAUTHORITY=*|XDG_SESSION_TYPE=*|XDG_CURRENT_DESKTOP=*) export "$entry" ;;
+        esac
+      done
+    fi
+    if [[ -n $WAYLAND_DISPLAY || -n $DISPLAY ]]; then
+      add-zsh-hook -d preexec _herdr_display
+    fi
+  }
+  add-zsh-hook preexec _herdr_display
+  _herdr_display
+fi
