@@ -12,6 +12,9 @@ All notable changes to this project will be documented in this file.
 - *(vicinae)* Add **Take Screenshot** to capture a selected region, save it to `~/Pictures/Screenshots`, and copy it to the clipboard
 - *(gui)* Add Herdr Desktop and launch it in Mango sessions instead of WezTerm
 
+### Changed
+- Update pinned application, flake input, devbox package, and pre-commit hook versions
+
 ### Fixed
 - *(vicinae)* Update the Tailscale extension's Zod dependency to fix CVE-2023-54404.
 - *(x360)* Default niri to the Japanese keyboard layout, retaining US as an alternative without changing other hosts
