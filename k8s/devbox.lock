@@ -222,7 +222,7 @@
         }
       }
     },
-    "kubernetes-helm@4": {
+    "kubernetes-helm@4.3.3": {
       "last_modified": "2026-12-17T07:46:21Z",
       "resolved": "github:NixOS/nixpkgs/1e69be93f90631933f1b6cb823bc985c152d2575#kubernetes-helm",
       "source": "devbox-search",
