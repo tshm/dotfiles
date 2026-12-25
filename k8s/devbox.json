@@ -5,7 +5,7 @@
     "kustomize@latest",
     "k9s@latest",
     "cloudflared@latest",
-    "kubernetes-helm@4",
+    "kubernetes-helm@4.3.3",
     "oci-cli@latest",
     "fluxcd@2"
   ],
