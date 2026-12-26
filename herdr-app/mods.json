@@ -2,8 +2,8 @@
   {
     "repo": "tshm/herdr-mods",
     "checkout": "herdr-mods",
-    "rev": "734dde55039637594921559d9b30dea36b709d9d",
-    "sha256": "eb490af3703363fcfe131ccb1ebf442552e1830bbb4b6e32573f6ca3a167ca1f",
+    "rev": "066dd0bd9d99f58dd4ac90d0544f1d1236f071f7",
+    "sha256": "d79a91eef675a861f0a74438b24deac5ec7272ddf4c15dfedca0a9951d9798fd",
     "mods": ["tab-history", "space-switcher", "subscription-limits"]
   },
   {
