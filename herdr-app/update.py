@@ -6,34 +6,47 @@ from urllib.request import urlopen
 from zipfile import ZipFile
 
 
-def update():
-    path = Path(__file__).with_name('mods.json')
-    text = path.read_text()
-    sources = json.loads(text)
-    repo = 'tshm/herdr-mods'
-    source = next(s for s in sources if s['repo'] == repo)
-    with urlopen(f'https://api.github.com/repos/{repo}/commits/main', timeout=30) as response:
-        rev = json.load(response)['sha']
+def update_source(source, text):
+    repo = source['repo']
+    # The commits list defaults to the repository's default branch (not always main).
+    with urlopen(f'https://api.github.com/repos/{repo}/commits?per_page=1', timeout=30) as response:
+        rev = json.load(response)[0]['sha']
     if rev == source['rev']:
         print(f'{repo}: already at {rev[:10]}')
-        return
+        return text
 
     with urlopen(f'https://codeload.github.com/{repo}/zip/{rev}', timeout=30) as response:
         data = response.read()
+    root = f"{repo.split('/')[-1]}-{rev}/"
     with ZipFile(BytesIO(data)) as archive:
         for mod in source['mods']:
-            root = f'herdr-mods-{rev}/{mod}/'
-            json.loads(archive.read(root + 'mod.json'))
-            archive.getinfo(root + 'main.js')
+            json.loads(archive.read(f'{root}{mod}/mod.json'))
+            archive.getinfo(f'{root}{mod}/main.js')
+        for notice in source.get('notices', []):
+            archive.getinfo(root + notice)
 
     digest = hashlib.sha256(data).hexdigest()
     # Preserve the compact lists and every other source's formatting.
     updated = text.replace(source['rev'], rev).replace(source['sha256'], digest)
     source.update(rev=rev, sha256=digest)
+    return updated
+
+
+def update():
+    path = Path(__file__).with_name('mods.json')
+    text = path.read_text()
+    sources = json.loads(text)
+    updated = text
+    for source in sources:
+        updated = update_source(source, updated)
+
+    # Don't write partial updates if any upstream check fails.
+    if updated == text:
+        return
     if json.loads(updated) != sources:
-        raise ValueError(f'Could not uniquely update {repo} in {path}')
+        raise ValueError(f'Could not uniquely update pins in {path}')
     path.write_text(updated)
-    print(f'{repo}: updated to {rev[:10]}')
+    print(f'Updated {path.name}')
 
 
 if __name__ == '__main__':

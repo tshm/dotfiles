@@ -54,12 +54,10 @@ access; verified ZIPs are cached in `$XDG_CACHE_HOME/herdr-app/mods` (default
 `~/herdr-mods` alongside `~/.dotfiles`, not from uncommitted edits. If the
 checkout or commit is missing, it downloads the same revision from
 [tshm/herdr-mods](https://github.com/tshm/herdr-mods). Run `make herdr-mods-update`
-to pin its latest `main` commit and ZIP hash without updating other sources
-or changing your checkout. Run `make` (or `make herdr-app` in WSL) to install.
-For third-party mods, set
-`rev` to the full commit ID and `sha256` to the SHA-256 of
-`https://codeload.github.com/<owner>/<repo>/zip/<rev>`. Personal placement
-for Files Plus lives in `herdr-app/overrides/files-plus/mod.json`.
+to refresh all seven mods, including third-party mods, without changing your
+checkout. The updater pins each repository's latest default-branch commit
+and ZIP hash. Run `make` (or `make herdr-app` in WSL) to install.
+Personal placement for Files Plus lives in `herdr-app/overrides/files-plus/mod.json`.
 
 On all Linux desktops using
 `homes/modules/gui.nix`, each Home Manager switch selects `main-navigation`
@@ -187,7 +185,7 @@ Development dependencies are managed by [pre-commit](https://pre-commit.com/):
 - [commitizen](https://github.com/commitizen-tools/commitizen)
 
 `make update` refreshes the Nix and Devbox locks. `make up` also refreshes app
-releases, `tshm/herdr-mods`, pre-commit hooks, and the Vicinae extension's npm lock within its
+releases, all Herdr mods, pre-commit hooks, and the Vicinae extension's npm lock within its
 declared ranges (requires `npm`). Devbox follows the latest releases within the
 ranges in `k8s/devbox.json`; keep the kubectl minor compatible with the cluster.
 
