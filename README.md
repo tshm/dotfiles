@@ -45,7 +45,20 @@ discover this repository and select the configuration by username and hostname;
 
 Start Herdr once to create its default keys, then run `make` on Linux desktops
 using `homes/modules/gui.nix`, or `make herdr-app` in WSL for the Windows app.
-Repeat the same command after pulling updates. On all Linux desktops using
+Repeat the same command after pulling updates.
+
+`herdr-app/mods.json` pins the mod sources. The first install needs GitHub
+access; verified ZIPs are cached in `$XDG_CACHE_HOME/herdr-app/mods` (default
+`~/.cache/herdr-app/mods`) for offline use. The installer reads `tab-history`,
+`space-switcher` and `subscription-limits` from the pinned Git commit in
+`~/herdr-mods` alongside `~/.dotfiles`, not from uncommitted edits. If the
+checkout or commit is missing, it downloads the same revision from
+[tshm/herdr-mods](https://github.com/tshm/herdr-mods). To update a source, set
+`rev` to the full commit ID and `sha256` to the SHA-256 of
+`https://codeload.github.com/<owner>/<repo>/zip/<rev>`. Personal placement
+for Files Plus lives in `herdr-app/overrides/files-plus/mod.json`.
+
+On all Linux desktops using
 `homes/modules/gui.nix`, each Home Manager switch selects `main-navigation`
 in the running window or saves it for the next launch. Its Linux terminal font,
 Herdr Mono JP, combines FiraCode Nerd Font for Latin text with UDEV Gothic NF

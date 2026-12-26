@@ -283,7 +283,7 @@ in {
   home = {
     # Herdr rewrites its configuration, so keep writable copies instead of links.
     activation.herdrSwitcher = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      run ${pkgs.python3}/bin/python3 "$HOME/.dotfiles/herdr-app/install.py" \
+      PATH="${pkgs.git}/bin:$PATH" run ${pkgs.python3}/bin/python3 "$HOME/.dotfiles/herdr-app/install.py" \
         "${config.xdg.configHome}/herdr-app" --default-layout ${pkgs.herdr-desktop}/bin/herdr-app
     '';
     pointerCursor.enable = true;

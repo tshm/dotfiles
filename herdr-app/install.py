@@ -1,12 +1,82 @@
+import hashlib
 import json
 import os
 import shutil
 import subprocess
 import sys
+from io import BytesIO
 from pathlib import Path
 from tempfile import NamedTemporaryFile, mkdtemp
+from urllib.request import urlopen
+from zipfile import ZipFile
 
 SOURCE = Path(__file__).resolve().parent
+
+
+def github_archive(source):
+    cache = Path(os.environ.get('XDG_CACHE_HOME') or Path.home() / '.cache') / 'herdr-app/mods'
+    path = cache / (source['sha256'] + '.zip')
+    if path.is_file():
+        data = path.read_bytes()
+        if hashlib.sha256(data).hexdigest() == source['sha256']:
+            return data
+
+    url = f"https://codeload.github.com/{source['repo']}/zip/{source['rev']}"
+    with urlopen(url, timeout=30) as response:
+        data = response.read()
+    if hashlib.sha256(data).hexdigest() != source['sha256']:
+        raise ValueError(f'Herdr: SHA-256 mismatch for {url}')
+    cache.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(dir=cache, delete=False) as tmp:
+        tmp.write(data)
+    Path(tmp.name).replace(path)
+    return data
+
+
+def mod_archive(source):
+    if 'checkout' in source:
+        checkout = SOURCE.parent.parent / source['checkout']
+        if (checkout / '.git').exists() and subprocess.run([
+            'git', '-C', checkout, 'rev-parse', '--verify', '--quiet', source['rev'] + '^{commit}',
+        ], stdout=subprocess.DEVNULL).returncode == 0:
+            data = subprocess.check_output([
+                'git', '-C', checkout, 'archive', '--format=zip', '--prefix=mods/',
+                source['rev'], '--', *source['mods'],
+            ])
+            return data, 'mods/'
+
+    root = source['repo'].split('/')[-1] + '-' + source['rev'] + '/'
+    return github_archive(source), root
+
+
+def mod_files():
+    files = {}
+    for source in json.loads((SOURCE / 'mods.json').read_bytes()):
+        data, root = mod_archive(source)
+        with ZipFile(BytesIO(data)) as archive:
+            for folder in source['mods']:
+                dest = Path('mods') / Path(folder).name
+                prefix = root + folder + '/'
+                # Publish placement before discovery and the entry point after its assets.
+                override = SOURCE / 'overrides' / dest.name / 'mod.json'
+                files[dest / 'mod.json'] = (override.read_bytes() if override.is_file()
+                                            else archive.read(prefix + 'mod.json'))
+                for item in archive.infolist():
+                    if item.is_dir() or not item.filename.startswith(prefix):
+                        continue
+                    asset = Path(item.filename.removeprefix(prefix))
+                    if asset.is_absolute() or '..' in asset.parts:
+                        raise ValueError(f'Herdr: invalid archive path: {item.filename}')
+                    if asset in (Path('main.js'), Path('mod.json')):
+                        continue
+                    content = archive.read(item)
+                    if asset.suffix == '.json' and not content.endswith(b'\n'):
+                        content += b'\n'
+                    files[dest / asset] = content
+                for notice in source.get('notices', []):
+                    files[dest / notice] = archive.read(root + notice)
+                files[dest / 'main.js'] = archive.read(prefix + 'main.js')
+    return files
 
 
 def merge_keys(keys):
@@ -44,18 +114,7 @@ def install(home, default_app=None):
 
     layout = Path('layouts/main-navigation.json')
     first = not (home / layout).exists()
-    files = {}
-    for mod in ('tab-history', 'space-switcher', 'subscription-limits',
-                'herdr-md', 'preview-plus', 'files-plus', 'reviewer'):
-        folder = SOURCE / 'mods' / mod
-        # Publish placement before discovery and the entry point after its assets.
-        manifest = folder / 'mod.json'
-        entry = folder / 'main.js'
-        files[manifest.relative_to(SOURCE)] = manifest.read_bytes()
-        for asset in folder.rglob('*'):
-            if asset not in (manifest, entry) and asset.is_file():
-                files[asset.relative_to(SOURCE)] = asset.read_bytes()
-        files[entry.relative_to(SOURCE)] = entry.read_bytes()
+    files = mod_files()
     files[layout] = (SOURCE / layout).read_bytes()
     if default_app:
         navigation = json.loads(files[layout])
