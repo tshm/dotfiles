@@ -18,7 +18,8 @@ spec:
     spec:
       containers:
         - name: webdl
-          image: ghcr.io/tshm/webdl/webdl:sha-5cc6a6e
+          image: ghcr.io/tshm/webdl/webdl:latest@sha256:550817b68a756abf2a1438ab41445fe89cef0970cfc48d580c618cbf41174795
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
           # load environment variables from secret and configmap

@@ -1,0 +1,14 @@
+{
+  "layout:main-navigation": {
+    "ctrl-alt-m": {
+      "command": "pane.split",
+      "args": { "direction": "right", "mod": "herdr-md", "props": { "pick": true } }
+    },
+    "ctrl-tab": "tab-history.next",
+    "ctrl-shift-tab": "tab-history.prev"
+  },
+  "mod:space-switcher": {
+    "ctrl-tab": "space-switcher.next",
+    "ctrl-shift-tab": "space-switcher.prev"
+  }
+}

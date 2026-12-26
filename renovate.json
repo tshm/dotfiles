@@ -1,5 +1,16 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "nix": { "enabled": true },
+  "kubernetes": { "managerFilePatterns": ["/^k8s/manifest/.+\\.ya?ml$/"] },
+  "flux": { "managerFilePatterns": ["/^k8s/manifest/.+\\.ya?ml$/"] },
+  "npm": { "lockFileMaintenance": { "enabled": true } },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["k8s/Makefile"],
+      "matchStrings": ["https://raw\\.githubusercontent\\.com/(?<depName>metallb/metallb)/(?<currentValue>v\\d+\\.\\d+\\.\\d+)/config/manifests/metallb-native\\.yaml"],
+      "datasourceTemplate": "github-releases"
+    }
+  ],
   "extends": ["config:recommended"]
 }

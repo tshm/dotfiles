@@ -4,6 +4,7 @@ stty -ixon
 bindkey -e # emacs key bindings
 export PATH=~/.local/bin:~/.opencode/bin:~/.npm-globals/bin:~/.bun/bin:$PATH
 export NPM_CONFIG_PREFIX=~/.npm-globals
+export SSL_CERT_FILE="${SSL_CERT_FILE:-${NIX_SSL_CERT_FILE:-/etc/ssl/certs/ca-certificates.crt}}"
 
 export RSYNC_RSH='ssh'
 export EDITOR=nvim
@@ -52,8 +53,6 @@ precmd() {
 autoload -Uz vcs_info
 unset 'FAST_HIGHLIGHT[chroma-make]' # It runs make while highlighting targets.
 
-bindkey '^[;' autosuggest-execute
-# accept auto completion
 function accept_and_pager() {
   BUFFER="${BUFFER}| ${PAGER}"
   zle accept-line
@@ -140,4 +139,24 @@ source ~/.dotfiles/zsh/alias.zsh
 
 if [ -f ~/.zshrc.local ]; then
   source ~/.zshrc.local
+fi
+
+# Herdr panes can predate the desktop. Stop checking once a display exists.
+if [[ -n $HC_TERMINAL_ID && -z $WAYLAND_DISPLAY && -z $DISPLAY && -n $commands[systemctl] ]]; then
+  autoload -Uz add-zsh-hook
+  _herdr_display() {
+    local entry
+    if [[ -z $WAYLAND_DISPLAY && -z $DISPLAY ]]; then
+      systemctl --user show-environment | while IFS= read -r entry; do
+        case $entry in
+          WAYLAND_DISPLAY=*|DISPLAY=*|XAUTHORITY=*|XDG_SESSION_TYPE=*|XDG_CURRENT_DESKTOP=*) export "$entry" ;;
+        esac
+      done
+    fi
+    if [[ -n $WAYLAND_DISPLAY || -n $DISPLAY ]]; then
+      add-zsh-hook -d preexec _herdr_display
+    fi
+  }
+  add-zsh-hook preexec _herdr_display
+  _herdr_display
 fi

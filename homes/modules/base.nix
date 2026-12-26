@@ -5,13 +5,19 @@ let
     config.lib.file.mkOutOfStoreSymlink "/home/${user}/.dotfiles${pathStr}";
   platformSystem = pkgs.stdenv.hostPlatform.system;
   emojiCli = inputs.emoji-cli;
-  zshMoreCompletions = inputs.zsh-more-completions;
   zshSsh = inputs.zsh-ssh;
+  markitdown = pkgs.python3Packages.markitdown.overridePythonAttrs (old: {
+    dependencies = old.dependencies ++ lib.concatMap (format:
+      pkgs.python3Packages.markitdown.optional-dependencies.${format}) [
+        "docx"
+        "xlsx"
+        "pptx"
+      ];
+  });
   compiledZshPlugins = pkgs.runCommand "compiled-zsh-plugins" {
     nativeBuildInputs = [ pkgs.zsh ];
   } ''
     mkdir -p $out
-    cp -r ${pkgs.zsh-autosuggestions} $out/autosuggestions
     cp -r ${pkgs.zsh-history-search-multi-word} $out/history-search-multi-word
     cp -r ${pkgs.zsh-fast-syntax-highlighting} $out/fast-syntax-highlighting
     cp -r ${pkgs.zsh-autopair} $out/autopair
@@ -25,8 +31,6 @@ let
     chmod -R u+w $out
 
     zsh -fc '
-    zcompile $out/autosuggestions/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh
-    zcompile $out/autosuggestions/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
     zcompile $out/history-search-multi-word/share/zsh/zsh-history-search-multi-word/history-search-multi-word.plugin.zsh
     zcompile $out/fast-syntax-highlighting/share/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
     zcompile $out/autopair/share/zsh/zsh-autopair/autopair.zsh
@@ -70,7 +74,6 @@ in {
     autoEnable = true;
     accent = "green";
   };
-  targets.genericLinux.enable = true;
   nixpkgs.config.allowUnfree = true;
   home = {
     stateVersion = "22.11";
@@ -86,9 +89,10 @@ in {
       pkgs.fastfetch
       pkgs.ncdu
       # shelltools
+      (pkgs.callPackage ../apps/herdr-core.nix { })
       pkgs.python3
       pkgs.pipx
-      pkgs.python3Packages.markitdown
+      markitdown
       pkgs.pandoc
       pkgs.trashy
       pkgs.file
@@ -138,6 +142,7 @@ in {
         configPath "/yazi/run.zsh";
     };
   };
+  xdg.configFile."home-manager/flake.nix".source = configPath "/flake.nix";
   home.sessionVariables = { TMUX_TMPDIR = lib.mkForce "/tmp"; };
   programs = {
     home-manager.enable = true;
@@ -148,9 +153,9 @@ in {
         misc = {
           pre_sudo = true;
           assume_yes = true;
-          no_retry = true;
-          no_self_update = true;
+          ask_retry = false;
           disable = [
+            "self_update"
             "node"
             "nix"
             "home_manager"
@@ -164,8 +169,6 @@ in {
         };
         commands = {
           "omp" = "omp update";
-          "opencode" = "opencode upgrade";
-          "hermes" = "hermes update";
           "devbox" = "devbox global update";
         };
       };
@@ -222,12 +225,16 @@ in {
       enableNushellIntegration = true;
       flags = [ "--disable-up-arrow" ];
       settings = {
+        wokspaces = true;
         update_check = false;
         filter_model = "host";
         invert = true;
       };
     };
-    nushell = { enable = true; };
+    nushell = {
+      enable = true;
+      loadSessionVariables = false;
+    };
     carapace = {
       enable = false; # it breaks other completions
       enableZshIntegration = true;
@@ -337,8 +344,7 @@ in {
           prepend_previewers = [
             {
               url = "*.{docx,xlsx,pptx}";
-              run = ''
-                piper -- PYTHONWARNINGS=ignore::RuntimeWarning:pydub.utils markitdown "$1"'';
+              run = ''piper -- ${lib.getExe' markitdown "markitdown"} "$1"'';
             }
             {
               url = "*.epub";
@@ -425,7 +431,7 @@ in {
             {
               on = "<C-n>";
               run = ''
-                shell 'ripdrag -x "$@"' --confirm
+                shell -- ripdrag -x -- %s
               '';
               desc = "drag and drop";
             }
@@ -459,7 +465,6 @@ in {
         # Create tmux socket directory if it doesn't exist
         [ -n "$XDG_RUNTIME_DIR" ] && mkdir -p "$XDG_RUNTIME_DIR/tmux-$(id -u)" 2>/dev/null
 
-        source ${compiledZshPlugins}/autosuggestions/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh
         source ${compiledZshPlugins}/history-search-multi-word/share/zsh/zsh-history-search-multi-word/history-search-multi-word.plugin.zsh
         source ${compiledZshPlugins}/fast-syntax-highlighting/share/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
         source ${compiledZshPlugins}/autopair/share/zsh/zsh-autopair/autopair.zsh
@@ -470,7 +475,6 @@ in {
         source ${compiledZshPlugins}/history-substring-search/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.plugin.zsh
 
         fpath+=(${pkgs.zsh-completions}/share/zsh/site-functions)
-        source ${zshMoreCompletions}/zsh-more-completions.plugin.zsh
         source ${pkgs.oh-my-zsh}/share/oh-my-zsh/lib/completion.zsh
         source ${pkgs.oh-my-zsh}/share/oh-my-zsh/lib/compfix.zsh
 
@@ -479,13 +483,8 @@ in {
         source ${compiledZshPlugins}/clipboard/share/zsh/plugins/clipboard/clipboard.plugin.zsh
 
         autoload -U compinit
-        zmodload zsh/stat
-        ZCOMPDUMP=${config.home.homeDirectory}/.zcompdump
-        if [[ ! -f $ZCOMPDUMP ]] || (( $(date +%s) - $(zstat +mtime $ZCOMPDUMP 2>/dev/null || echo 0) > 86400 )); then
-          compinit
-        else
-          compinit -C
-        fi
+        # Keep the Home Manager cache separate from NixOS's earlier compinit.
+        compinit -d "${config.home.homeDirectory}/.zcompdump-home-manager"
 
         source ${compiledZshPlugins}/fzf-tab/share/fzf-tab/fzf-tab.plugin.zsh
         [ -n "$TMUX" ] && zstyle ':fzf-tab:*' fzf-command ftb-tmux-popup

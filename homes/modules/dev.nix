@@ -23,7 +23,8 @@ in {
     pkgs.zed-editor
     # langs
     pkgs.luajitPackages.luarocks
-    pkgs.dotnet-runtime
+    # The ARM64 stage0 build lacks the SDK needed to build the runtime from source.
+    (if platformSystem == "aarch64-linux" then pkgs.dotnetCorePackages.runtime_10_0-bin else pkgs.dotnet-runtime)
     pkgs.uv
     pkgs.cargo
     pkgs.go
