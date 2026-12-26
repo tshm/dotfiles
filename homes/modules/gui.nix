@@ -101,6 +101,18 @@ in {
     };
 
     configFile = {
+      # Herdr accepts a single terminal family, not a fallback list.
+      "herdr-app/fonts" = {
+        recursive = true;
+        source = pkgs.runCommand "herdr-mono-jp" {
+          nativeBuildInputs = [ (pkgs.python3.withPackages (p: [ p.fonttools ])) ];
+        } ''
+          mkdir -p "$out"
+          python ${../../herdr-app/font.py} \
+            ${pkgs.nerd-fonts.fira-code}/share/fonts/truetype/NerdFonts/FiraCode \
+            ${pkgs.udev-gothic-nf}/share/fonts/truetype "$out"
+        '';
+      };
       "fcitx5/config".text = ''
         [Hotkey]
         # Enumerate when holding modifier of Toggle key
@@ -279,6 +291,7 @@ in {
       (pkgs.callPackage ../apps/zen.nix { inherit pkgs; })
       pkgs.beeper
       pkgs.herdr-desktop
+      pkgs.udev-gothic-nf
       pkgs.wezterm
       pkgs.appimage-run
       pkgs.catppuccin-gtk

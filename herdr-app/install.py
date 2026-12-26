@@ -57,6 +57,10 @@ def install(home, default_app=None):
                 files[asset.relative_to(SOURCE)] = asset.read_bytes()
         files[entry.relative_to(SOURCE)] = entry.read_bytes()
     files[layout] = (SOURCE / layout).read_bytes()
+    if default_app:
+        navigation = json.loads(files[layout])
+        navigation['font'] = 'Herdr Mono JP'
+        files[layout] = (json.dumps(navigation, ensure_ascii=False, indent=2) + '\n').encode()
     if keys.exists() and (merged := merge_keys(keys)):
         files[Path('keys.json')] = merged
 

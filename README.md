@@ -47,7 +47,9 @@ Start Herdr once to create its default keys, then run `make` on Linux desktops
 using `homes/modules/gui.nix`, or `make herdr-app` in WSL for the Windows app.
 Repeat the same command after pulling updates. On all Linux desktops using
 `homes/modules/gui.nix`, each Home Manager switch selects `main-navigation`
-in the running window or saves it for the next launch. On Windows, if Herdr
+in the running window or saves it for the next launch. Its Linux terminal font,
+Herdr Mono JP, combines FiraCode Nerd Font for Latin text with UDEV Gothic NF
+for Japanese. On Windows, if Herdr
 wasn't running during installation, select `main-navigation` with Ctrl+Shift+L.
 Hold Ctrl and press
 Tab or Shift+Tab to cycle across spaces, then release Ctrl to switch.
