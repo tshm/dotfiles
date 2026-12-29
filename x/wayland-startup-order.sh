@@ -88,7 +88,12 @@ spawn_and_wait() {
 }
 
 pgrep -x waybar >/dev/null || waybar &
-spawn_and_wait "Zen Browser" '(?i)(^zen$|app\.zen_browser\.zen)' '(?i)zen browser' zen
+# ~/.local/bin/ardia is the CLI, not the browser.
+if [[ -x $HOME/.nix-profile/bin/ardia ]]; then
+  spawn_and_wait "Ardia" '(?i)(^|\.)ardia$' '(?i)\bardia\b' "$HOME/.nix-profile/bin/ardia"
+else
+  spawn_and_wait "Zen Browser" '(?i)(^zen$|app\.zen_browser\.zen)' '(?i)zen browser' zen
+fi
 if [[ -n ${MANGO_INSTANCE_SIGNATURE:-} ]]; then
   spawn_and_wait "Herdr" '^herdr-app$' '(?i)herdr' herdr-app
   beeper_command=(beeper)
