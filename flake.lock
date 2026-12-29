@@ -20,6 +20,26 @@
         "type": "github"
       }
     },
+    "ardia": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798522235,
+        "narHash": "sha256-nRPTsouSF0ooexmi4X+HbzjbZePQqNwsDvA+tJ3VHQY=",
+        "owner": "ardia-browser",
+        "repo": "ardia",
+        "rev": "0dfef1e10973780b65b20a199c530c6be982b31b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ardia-browser",
+        "repo": "ardia",
+        "type": "github"
+      }
+    },
     "bun2nix": {
       "inputs": {
         "flake-parts": "flake-parts",
@@ -523,6 +543,7 @@
     "root": {
       "inputs": {
         "agenix": "agenix",
+        "ardia": "ardia",
         "catppuccin": "catppuccin",
         "emoji-cli": "emoji-cli",
         "home-manager": "home-manager",
