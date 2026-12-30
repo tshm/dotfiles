@@ -6,7 +6,7 @@
     "k9s@latest",
     "cloudflared@latest",
     "kubernetes-helm@4",
-    "oci-cli@latest",
+    "oci-cli@3.99.1",
     "fluxcd@2"
   ],
   "shell": {
