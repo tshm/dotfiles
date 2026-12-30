@@ -33,3 +33,4 @@ scripts/__pycache__/
 /graft/
 result-installer
 .trail
+__pycache__

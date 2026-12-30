@@ -58,9 +58,11 @@ def mod_files():
                 dest = Path('mods') / Path(folder).name
                 prefix = root + folder + '/'
                 # Publish placement before discovery and the entry point after its assets.
-                override = SOURCE / 'overrides' / dest.name / 'mod.json'
-                files[dest / 'mod.json'] = (override.read_bytes() if override.is_file()
-                                            else archive.read(prefix + 'mod.json'))
+                def entry(name):
+                    override = SOURCE / 'overrides' / dest.name / name
+                    return override.read_bytes() if override.is_file() else archive.read(prefix + name)
+
+                files[dest / 'mod.json'] = entry('mod.json')
                 for item in archive.infolist():
                     if item.is_dir() or not item.filename.startswith(prefix):
                         continue
@@ -75,7 +77,7 @@ def mod_files():
                     files[dest / asset] = content
                 for notice in source.get('notices', []):
                     files[dest / notice] = archive.read(root + notice)
-                files[dest / 'main.js'] = archive.read(prefix + 'main.js')
+                files[dest / 'main.js'] = entry('main.js')
     return files
 
 

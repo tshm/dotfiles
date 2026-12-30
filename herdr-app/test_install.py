@@ -49,7 +49,10 @@ def test_install():
                 for directory in source['mods']:
                     name = Path(directory).name
                     asset = assets.pop(name)
-                    expected = archive.read(f'{root}{directory}/{asset}')
+                    if name == 'space-switcher':
+                        expected = (SOURCE / 'overrides/space-switcher/main.js').read_bytes()
+                    else:
+                        expected = archive.read(f'{root}{directory}/{asset}')
                     assert (home / 'mods' / name / asset).read_bytes() == expected
         assert not assets
         assert json.loads((home / 'mods/files-plus/mod.json').read_bytes())['place'] == 'none'

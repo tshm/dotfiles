@@ -58,6 +58,7 @@ to refresh all seven mods, including third-party mods, without changing your
 checkout. The updater pins each repository's latest default-branch commit
 and ZIP hash. Run `make` (or `make herdr-app` in WSL) to install.
 Personal placement for Files Plus lives in `herdr-app/overrides/files-plus/mod.json`.
+The pane search override lives in `herdr-app/overrides/space-switcher/main.js`.
 
 On all Linux desktops using
 `homes/modules/gui.nix`, each Home Manager switch selects `main-navigation`
@@ -65,8 +66,11 @@ in the running window or saves it for the next launch. Its Linux terminal font,
 Herdr Mono JP, combines FiraCode Nerd Font for Latin text with UDEV Gothic NF
 for Japanese. On Windows, if Herdr
 wasn't running during installation, select `main-navigation` with Ctrl+Shift+L.
-Hold Ctrl and press
-Tab or Shift+Tab to cycle across spaces, then release Ctrl to switch.
+Hold Ctrl and press Tab or Shift+Tab to cycle across spaces, then release Ctrl
+to switch. Type before releasing Ctrl to search panes instead. The first
+character starts a case-insensitive search by hostname, pane title or folder
+name, including split panes. Release Ctrl to keep typing, use Backspace to edit,
+Tab/Shift+Tab or arrows to navigate, Enter to select and Esc to cancel.
 
 The sidebar above the footer shows Codex subscription usage and time until
 reset. Below 160 px, the Codex icon sits above one pie per limit, in the
