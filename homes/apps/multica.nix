@@ -1,10 +1,10 @@
 { pkgs, ... }:
 let
-  version = "0.17.3";
+  version = "0.19.0";
 in pkgs.runCommand "multica-${version}" {
   src = pkgs.fetchurl {
     url = "https://github.com/multica-ai/multica/releases/download/v${version}/multica-cli-${version}-linux-amd64.tar.gz";
-    hash = "sha256-h892vvb9gdq0Q0Iy5BScl1NeU/Mj4bGwHZQoZLoBsDo=";
+    hash = "sha256-oVup1GrWgQBbZOidiX0pOKrtZ/AgZOwyc5Ljy7J5uI8=";
   };
 } ''
   mkdir -p "$out/bin"

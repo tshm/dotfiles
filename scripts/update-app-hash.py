@@ -2,6 +2,7 @@
 import base64
 import hashlib
 import json
+import os
 import re
 import sys
 import urllib.error
@@ -36,6 +37,8 @@ def fetch_json(url):
             "User-Agent": "dotfiles-apphash-updater",
         },
     )
+    if req.host == "api.github.com" and (token := os.getenv("GH_TOKEN")):
+        req.add_unredirected_header("Authorization", f"Bearer {token}")
     with urllib.request.urlopen(req, timeout=30) as response:
         return json.load(response)
 

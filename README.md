@@ -189,6 +189,10 @@ releases, all Herdr mods, pre-commit hooks, and the Vicinae extension's npm lock
 declared ranges (requires `npm`). Devbox follows the latest releases within the
 ranges in `k8s/devbox.json`; keep the kubectl minor compatible with the cluster.
 
+For GitHub API requests, the flake, app, and Herdr updates use `GH_TOKEN`,
+then `GITHUB_TOKEN`, then the `gh auth login` session for github.com.
+Without credentials, updates use GitHub's lower anonymous rate limit.
+
 [Renovate](https://www.mend.io/free-developer-tools/renovate/) proposes updates
 to Kubernetes images, Helm charts, Terraform, and npm for review. Kubernetes
 and Terraform versions, and changes to npm version ranges, do not go through

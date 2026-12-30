@@ -27,6 +27,8 @@ endif
 
 APPSRC := $(shell find ./homes/apps/ -name '*.nix')
 APPS := $(patsubst ./homes/apps/%.nix, update.%, $(APPSRC))
+# Resolve credentials in the recipe shell, never in Make's command output.
+github_token = $${GH_TOKEN:-$${GITHUB_TOKEN:-$$(gh auth token --hostname github.com 2>/dev/null || :)}}
 
 xx:
 	${NIXOS_CACHIX} nixos-rebuild build --flake ${NIXOS_FLAKE}${TARGET} ${NIXOS_FLAKE_ARGS}
@@ -37,7 +39,7 @@ dev:
 	$(MAKE) -C ./agent
 
 update.%: ./homes/apps/%.nix
-	python3 ./scripts/update-app-hash.py "$<"
+	@GH_TOKEN="$(github_token)" python3 ./scripts/update-app-hash.py "$<"
 
 .PHONY: all clean dev home-manager hooks-update kanata nix nix-upgrade os resh sd-burn sudo up update xx .git/hooks/pre-commit
 .PHONY: spi.img result-spi installer-iso migration-iso
@@ -142,12 +144,16 @@ clean:
 	nix-store --optimize
 
 update:
+	@token="$(github_token)"; \
+	if [ -n "$$token" ]; then \
+		export NIX_CONFIG="$$(printf '%s\nextra-access-tokens = github.com=%s' "$$NIX_CONFIG" "$$token")"; \
+	fi; \
 	nix flake update
 	# cd ./homes/modules/node2nix; make
 	cd k8s && devbox update --no-install
 
 herdr-mods-update:
-	python3 herdr-app/update.py
+	@GH_TOKEN="$(github_token)" python3 herdr-app/update.py
 
 vicinae-deps-update:
 	npm --prefix x/vicinae/extensions/tailscale update --package-lock-only --ignore-scripts --no-audit --no-fund

@@ -1,15 +1,19 @@
 import hashlib
 import json
+import os
 from io import BytesIO
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 from zipfile import ZipFile
 
 
 def update_source(source, text):
     repo = source['repo']
     # The commits list defaults to the repository's default branch (not always main).
-    with urlopen(f'https://api.github.com/repos/{repo}/commits?per_page=1', timeout=30) as response:
+    request = Request(f'https://api.github.com/repos/{repo}/commits?per_page=1')
+    if token := os.getenv('GH_TOKEN'):
+        request.add_unredirected_header('Authorization', f'Bearer {token}')
+    with urlopen(request, timeout=30) as response:
         rev = json.load(response)[0]['sha']
     if rev == source['rev']:
         print(f'{repo}: already at {rev[:10]}')

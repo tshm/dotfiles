@@ -4,7 +4,7 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
     ardia = {
-      url = "github:ardia-browser/ardia";
+      url = "github:ardia-browser/ardia?dir=packaging/nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     home-manager = {
@@ -52,7 +52,8 @@
     #   inputs.quickshell.follows = "quickshell"; # Use same quickshell version
     # };
     # lan-mouse.url = "github:feschber/lan-mouse";
-    localias.url = "github:peterldowns/localias";
+    # Last revision before upstream removed Nix packaging (peterldowns/localias#79).
+    localias.url = "github:peterldowns/localias/43c36196faa746be83983f57bee1d2aeb63e9edb";
     # mcp-servers-nix.url = "github:natsukium/mcp-servers-nix";
     vicinae.url = "github:vicinaehq/vicinae";
     waybar = {
