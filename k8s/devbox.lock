@@ -39,7 +39,7 @@
         }
       }
     },
-    "fluxcd@2": {
+    "fluxcd@2.10.2": {
       "last_modified": "2026-12-26T05:38:13Z",
       "resolved": "github:NixOS/nixpkgs/dc6ea0273c338051f4e9a3cbfc6f6525e1a04aa0#fluxcd",
       "source": "devbox-search",
