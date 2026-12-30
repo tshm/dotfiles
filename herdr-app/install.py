@@ -10,6 +10,8 @@ from tempfile import NamedTemporaryFile, mkdtemp
 from urllib.request import urlopen
 from zipfile import ZipFile
 
+from mod_archive import checked_mods, github_root
+
 SOURCE = Path(__file__).resolve().parent
 
 
@@ -41,12 +43,11 @@ def mod_archive(source):
         ], stdout=subprocess.DEVNULL).returncode == 0:
             data = subprocess.check_output([
                 'git', '-C', checkout, 'archive', '--format=zip', '--prefix=mods/',
-                source['rev'], '--', *source['mods'],
+                source['rev'], '--', *source['mods'], *source.get('notices', []),
             ])
             return data, 'mods/'
 
-    root = source['repo'].split('/')[-1] + '-' + source['rev'] + '/'
-    return github_archive(source), root
+    return github_archive(source), github_root(source['repo'], source['rev'])
 
 
 def mod_files():
@@ -54,30 +55,21 @@ def mod_files():
     for source in json.loads((SOURCE / 'mods.json').read_bytes()):
         data, root = mod_archive(source)
         with ZipFile(BytesIO(data)) as archive:
-            for folder in source['mods']:
-                dest = Path('mods') / Path(folder).name
-                prefix = root + folder + '/'
-                # Publish placement before discovery and the entry point after its assets.
-                def entry(name):
-                    override = SOURCE / 'overrides' / dest.name / name
-                    return override.read_bytes() if override.is_file() else archive.read(prefix + name)
-
-                files[dest / 'mod.json'] = entry('mod.json')
-                for item in archive.infolist():
-                    if item.is_dir() or not item.filename.startswith(prefix):
-                        continue
-                    asset = Path(item.filename.removeprefix(prefix))
-                    if asset.is_absolute() or '..' in asset.parts:
-                        raise ValueError(f'Herdr: invalid archive path: {item.filename}')
-                    if asset in (Path('main.js'), Path('mod.json')):
-                        continue
+            for name, (manifest, assets, main) in checked_mods(archive, source, root).items():
+                dest = Path('mods') / name
+                overrides = SOURCE / 'overrides' / name
+                placement = overrides / 'mod.json'
+                files[dest / 'mod.json'] = placement.read_bytes() if placement.is_file() else manifest
+                for asset, item in assets.items():
                     content = archive.read(item)
                     if asset.suffix == '.json' and not content.endswith(b'\n'):
                         content += b'\n'
                     files[dest / asset] = content
-                for notice in source.get('notices', []):
-                    files[dest / notice] = archive.read(root + notice)
-                files[dest / 'main.js'] = entry('main.js')
+                for script in overrides.glob('*.js'):
+                    if script.name != 'main.js':
+                        files[dest / script.name] = script.read_bytes()
+                entry = overrides / 'main.js'
+                files[dest / 'main.js'] = entry.read_bytes() if entry.is_file() else archive.read(main)
     return files
 
 

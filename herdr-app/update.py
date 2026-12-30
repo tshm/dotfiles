@@ -6,6 +6,8 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 from zipfile import ZipFile
 
+from mod_archive import checked_mods, github_root
+
 
 def update_source(source, text):
     repo = source['repo']
@@ -21,13 +23,8 @@ def update_source(source, text):
 
     with urlopen(f'https://codeload.github.com/{repo}/zip/{rev}', timeout=30) as response:
         data = response.read()
-    root = f"{repo.split('/')[-1]}-{rev}/"
     with ZipFile(BytesIO(data)) as archive:
-        for mod in source['mods']:
-            json.loads(archive.read(f'{root}{mod}/mod.json'))
-            archive.getinfo(f'{root}{mod}/main.js')
-        for notice in source.get('notices', []):
-            archive.getinfo(root + notice)
+        checked_mods(archive, source, github_root(repo, rev))
 
     digest = hashlib.sha256(data).hexdigest()
     # Preserve the compact lists and every other source's formatting.

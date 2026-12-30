@@ -21,10 +21,7 @@ matching_window_count() {
   local title_pattern="$2"
   local windows_json
 
-  if ! windows_json=$(list_windows); then
-    printf '0\n'
-    return 1
-  fi
+  windows_json=$(list_windows) || return 1
 
   python3 -c '
 import json
@@ -55,12 +52,16 @@ wait_for_new_window() {
   local title_pattern="$3"
   local previous_count="$4"
   local deadline=$((SECONDS + WAIT_TIMEOUT_SECONDS))
-  local current_count=0
+  local current_count
 
   while (( SECONDS < deadline )); do
-    current_count=$(matching_window_count "$app_pattern" "$title_pattern") || current_count=0
-    if (( current_count > previous_count )); then
-      return 0
+    if current_count=$(matching_window_count "$app_pattern" "$title_pattern"); then
+      if [[ -z $previous_count ]]; then
+        # The first successful observation establishes a baseline, not a new window.
+        previous_count=$current_count
+      elif (( current_count > previous_count )); then
+        return 0
+      fi
     fi
 
     sleep "$WAIT_INTERVAL_SECONDS"
@@ -74,11 +75,11 @@ spawn_and_wait() {
   local description="$1"
   local app_pattern="$2"
   local title_pattern="$3"
-  local previous_count=0
+  local previous_count
 
   shift 3
 
-  previous_count=$(matching_window_count "$app_pattern" "$title_pattern") || previous_count=0
+  previous_count=$(matching_window_count "$app_pattern" "$title_pattern") || previous_count=''
   if [[ -n ${MANGO_INSTANCE_SIGNATURE:-} ]]; then
     mmsg dispatch "spawn,$*"
   else
