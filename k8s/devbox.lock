@@ -1,43 +1,11 @@
 {
   "lockfile_version": "1",
   "packages": {
-    "cloudflared@latest": {
-      "last_modified": "2026-12-26T05:38:13Z",
-      "resolved": "github:NixOS/nixpkgs/dc6ea0273c338051f4e9a3cbfc6f6525e1a04aa0#cloudflared",
+    "cloudflared@2020.11.11": {
+      "last_modified": "2021-01-18T12:47:57Z",
+      "resolved": "github:NixOS/nixpkgs/4eccd6f731627ba5ad9915bcf600c9329a34ca78#cloudflared",
       "source": "devbox-search",
-      "version": "2026.11.1",
-      "systems": {
-        "aarch64-darwin": {
-          "outputs": [
-            {
-              "name": "out",
-              "path": "/nix/store/02hhww6ddwyjhwml2x68vm64yk42h6iz-cloudflared-2026.11.1",
-              "default": true
-            }
-          ],
-          "store_path": "/nix/store/02hhww6ddwyjhwml2x68vm64yk42h6iz-cloudflared-2026.11.1"
-        },
-        "aarch64-linux": {
-          "outputs": [
-            {
-              "name": "out",
-              "path": "/nix/store/xcghklawkirss66bhqmd07nqp9mmy1cq-cloudflared-2026.11.1",
-              "default": true
-            }
-          ],
-          "store_path": "/nix/store/xcghklawkirss66bhqmd07nqp9mmy1cq-cloudflared-2026.11.1"
-        },
-        "x86_64-linux": {
-          "outputs": [
-            {
-              "name": "out",
-              "path": "/nix/store/951c24is6wrxhdnhzw7h92yixmmkgjy8-cloudflared-2026.11.1",
-              "default": true
-            }
-          ],
-          "store_path": "/nix/store/951c24is6wrxhdnhzw7h92yixmmkgjy8-cloudflared-2026.11.1"
-        }
-      }
+      "version": "2020.11.11"
     },
     "fluxcd@2": {
       "last_modified": "2026-12-26T05:38:13Z",
