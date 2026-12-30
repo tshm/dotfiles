@@ -53,7 +53,7 @@
     # };
     # lan-mouse.url = "github:feschber/lan-mouse";
     # Last revision before upstream removed Nix packaging (peterldowns/localias#79).
-    localias.url = "github:peterldowns/localias/43c36196faa746be83983f57bee1d2aeb63e9edb";
+    localias.url = "github:peterldowns/localias/35afe95ec505555d214ad11da08373d7bcab4751";
     # mcp-servers-nix.url = "github:natsukium/mcp-servers-nix";
     vicinae.url = "github:vicinaehq/vicinae";
     waybar = {
