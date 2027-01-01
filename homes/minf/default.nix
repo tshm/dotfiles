@@ -21,7 +21,6 @@
           "x-scheme-handler/https" = pkgs.lib.mkForce "ardia.desktop";
         };
         home.packages = [
-          extraSpecialArgs.ardia.packages.${pkgs.stdenv.hostPlatform.system}.default
           pkgs.qsv
           pkgs.deno
           pkgs.localtunnel

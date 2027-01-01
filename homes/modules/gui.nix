@@ -289,6 +289,7 @@ in {
     pointerCursor.enable = true;
     packages = [
       (pkgs.callPackage ../apps/zen.nix { inherit pkgs; })
+      args.ardia.packages.${pkgs.stdenv.hostPlatform.system}.default
       pkgs.beeper
       pkgs.herdr-desktop
       pkgs.udev-gothic-nf
