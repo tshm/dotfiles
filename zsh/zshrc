@@ -1,5 +1,11 @@
 #-*-shell-script-*-
 # vim: ft=zsh
+# Restored Herdr panes can inherit a dead tmux session.
+if [[ -n $TMUX && ! -S ${TMUX%,*,*} ]]; then
+  unset TMUX TMUX_PANE
+  [[ $TERM_PROGRAM == tmux ]] && unset TERM_PROGRAM TERM_PROGRAM_VERSION
+  zstyle -d ':fzf-tab:*' fzf-command
+fi
 stty -ixon
 bindkey -e # emacs key bindings
 export PATH=~/.local/bin:~/.opencode/bin:~/.npm-globals/bin:~/.bun/bin:$PATH

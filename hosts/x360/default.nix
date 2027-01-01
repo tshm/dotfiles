@@ -58,6 +58,20 @@ in {
 
   hardware.sensor.iio.enable = true;
 
+  # Ryzen 7 3700U uses acpi-cpufreq: scale with load even on AC.
+  services.auto-cpufreq.settings = {
+    charger = {
+      governor = "schedutil";
+      platform_profile = "performance";
+      turbo = "always";
+    };
+    battery = {
+      governor = "schedutil";
+      platform_profile = "balanced";
+      turbo = "never";
+    };
+  };
+
   # Audio configuration for PC speakers
   boot.kernelModules = [ "snd-hda-intel" ];
   boot.extraModprobeConfig = ''
