@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+home="$HOME/.hermes"
+repo="$home/hermes-agent"
+launcher="$repo/.hermes/bin/hermes"
+shim="$HOME/.local/bin/hermes"
+source=pm/environments.py
+patch="$(dirname "$(realpath "${BASH_SOURCE[0]}")")/hermes-launcher-ownership.patch"
+
+fail() {
+  echo "hermes launcher fix: $*" >&2
+  exit 1
+}
+
+install=false
+if [[ $# == 1 && $1 == --install-spi-wrapper ]]; then
+  [[ -e "$repo/.git" ]] || exit 0
+  install=true
+else
+  # Hermes accepts both spellings of the global profile selector.
+  args=("$@")
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --profile|-p) [[ $# -gt 1 ]] || break; shift 2 ;;
+      --profile=*) shift ;;
+      *) break ;;
+    esac
+  done
+  [[ ${1:-} == update ]] || exec "$launcher" "${args[@]}"
+  for arg in "$@"; do
+    case "$arg" in
+      --check|--plan|--install-id|--list-venv-holders|--help|-h)
+        exec "$launcher" "${args[@]}" ;;
+    esac
+  done
+fi
+
+git_dir=$(git -C "$repo" rev-parse --absolute-git-dir)
+exec 8>"$git_dir/spi-launcher-fix.lock"
+flock -n 8 || fail "another managed update is running"
+
+apply_patch() {
+  git -C "$repo" apply "$@" "$patch"
+}
+
+# Hold Hermes' checkout lock only while editing, never across the native updater.
+lock_checkout() {
+  exec 9>>"$git_dir/hermes-update.lock"
+  flock -n 9 || fail "checkout is busy; ownership fix not changed"
+  [[ ! -e "$git_dir/hermes-update-pull" ]] || fail "checkout recovery is pending; ownership fix not changed"
+  [[ -z $(git -C "$repo" ls-files --unmerged -- "$source") ]] || fail "$source has unresolved conflicts"
+}
+
+protect_launchers() {
+  lock_checkout
+  if ! apply_patch --reverse --check 2>/dev/null; then
+    apply_patch || fail "ownership patch conflicts with the checkout; review $source in $repo"
+    echo "hermes launcher fix: reapplied ownership patch" >&2
+  fi
+  cd "$repo"
+  env -u HERMES_RUNTIME_DIR HERMES_HOME="$home" \
+    python3 -I hermes_cli/_launchers.py "$repo/.hermes/bin" >/dev/null \
+    || fail "could not republish both launchers"
+  exec 9>&-
+}
+
+if "$install"; then
+  target=$(readlink -f "$0")
+  if [[ -L "$shim" ]]; then
+    current=$(readlink "$shim")
+    [[ "$current" == "$target" || "$current" == /nix/store/*-hermes-spi/bin/hermes-spi ]] \
+      || fail "refusing to replace an unmanaged symlink at $shim"
+  elif [[ -e "$shim" ]]; then
+    canonical_launcher="$(realpath "$repo")/.hermes/bin/hermes"
+    if [[ ! -f "$shim" ]] || ! cmp -s "$shim" <(printf '#!/bin/sh\nexec %s "$@"\n' "$canonical_launcher"); then
+      fail "refusing to replace an unexpected launcher at $shim"
+    fi
+  fi
+  protect_launchers
+  mkdir -p "$(dirname "$shim")"
+  ln -sfnT "$target" "$shim"
+  exit 0
+fi
+
+# Remove only our own worktree hunks so Hermes won't autostash them. If
+# the index already contains the fix (e.g. upstream shipped it), leave it alone.
+lock_checkout
+if apply_patch --cached --check 2>/dev/null && apply_patch --reverse --check 2>/dev/null; then
+  apply_patch --reverse
+fi
+exec 9>&-
+
+restore() {
+  status=$?
+  protect_launchers
+  exit "$status"
+}
+trap restore EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+"$launcher" "${args[@]}" 8>&-

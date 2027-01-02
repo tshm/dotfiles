@@ -29,7 +29,7 @@ input {
       layout "us,jp"
       // For example:
       // layout "us,ru"
-      // Native niri bind below handles Alt+Space; don't also bind it in XKB.
+      // Native niri binds below handle layout switching; don't also bind it in XKB.
       // options "grp:win_space_toggle,compose:ralt,ctrl:nocaps"
       // options "grp:win_space_toggle,compose:ralt,ctrl:nocaps"
 
@@ -631,8 +631,8 @@ binds {
 
   // Actions to switch layouts.
   // Native layout switching. Keep this out of xkb options above, or it toggles twice.
-  Alt+Space       { switch-layout "next"; }
-  Alt+Shift+Space { switch-layout "prev"; }
+  Mod+Ctrl+Space       { switch-layout "next"; }
+  Mod+Ctrl+Shift+Space { switch-layout "prev"; }
 
   Print { screenshot; }
   Ctrl+Print { screenshot-screen; }

@@ -28,12 +28,14 @@ in
     done < <(${pkgs.bluez}/bin/bluetoothctl devices Paired)
   '';
 
+  nixpkgs.overlays = [ args.nix-meltype.overlays.default ];
   i18n.inputMethod = {
     enable = true;
     type = "fcitx5";
     fcitx5.addons = [
       pkgs.fcitx5-mozc
       pkgs.fcitx5-gtk
+      pkgs.fcitx5-meltype
     ];
   };
   services.xserver.xkb = {
@@ -108,6 +110,7 @@ in
   };
   services.displayManager.gdm.enable = false;
   services.desktopManager.gnome.enable = false;
+  services.gnome.at-spi2-core.enable = true;
   security.rtkit.enable = true;
   services.pulseaudio.enable = false;
   services.pipewire = {

@@ -3,8 +3,20 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
+    ardia = {
+      url = "github:ardia-browser/ardia?dir=packaging/nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     home-manager = {
       url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    nix-meltype = {
+      url = "github:aster-void/nix-meltype";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    twindesk = {
+      url = "github:InukaAsith/TwinDesk";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     hunk = {
@@ -25,10 +37,6 @@
       url = "github:babarot/emoji-cli";
       flake = false;
     };
-    zsh-more-completions = {
-      url = "github:MenkeTechnologies/zsh-more-completions";
-      flake = false;
-    };
     zsh-ssh = {
       url = "github:sunlei/zsh-ssh";
       flake = false;
@@ -44,7 +52,8 @@
     #   inputs.quickshell.follows = "quickshell"; # Use same quickshell version
     # };
     # lan-mouse.url = "github:feschber/lan-mouse";
-    localias.url = "github:peterldowns/localias";
+    # Last revision before upstream removed Nix packaging (peterldowns/localias#79).
+    localias.url = "github:peterldowns/localias/43c36196faa746be83983f57bee1d2aeb63e9edb";
     # mcp-servers-nix.url = "github:natsukium/mcp-servers-nix";
     vicinae.url = "github:vicinaehq/vicinae";
     waybar = {

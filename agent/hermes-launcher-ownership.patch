@@ -1,0 +1,51 @@
+Ownership fix 4e026a9c85e rebased onto Hermes stable v1.0.0 (2e0157dd930).
+
+diff --git a/pm/environments.py b/pm/environments.py
+--- a/pm/environments.py
++++ b/pm/environments.py
+@@ -91,15 +91,11 @@ def owning_home_root(project_root: Path) -> Path | None:
+     and it execs the owner's store Python. With no live launcher to ask, the root the checkout
+     sits in outranks the platform default.
+     """
+-    from hermes_constants import _get_platform_default_hermes_home
+-
++    owner = _recorded_home_root(project_root)
++    if owner is None:
++        return None
+     root = Path(project_root).resolve()
+     key = install_key(root)
+-    candidates = [candidate for candidate in dict.fromkeys((root.parent, _get_platform_default_hermes_home()))
+-                  if (candidate / "installs" / key / "facts.json").is_file()]
+-    if not candidates:
+-        return None
+-    owner = _launcher_bound_root(root, candidates) or candidates[0]
+     try:
+         if (owner / "installs" / key).resolve() == install_state_dir(root).resolve():
+             return None
+@@ -108,6 +104,17 @@ def owning_home_root(project_root: Path) -> Path | None:
+     return owner
+
+
++def _recorded_home_root(project_root: Path) -> Path | None:
++    """The owner regardless of which home is active in this process."""
++    from hermes_constants import _get_platform_default_hermes_home
++
++    root = Path(project_root).resolve()
++    key = install_key(root)
++    candidates = [candidate for candidate in dict.fromkeys((root.parent, _get_platform_default_hermes_home()))
++                  if (candidate / "installs" / key / "facts.json").is_file()]
++    return (_launcher_bound_root(root, candidates) or candidates[0]) if candidates else None
++
++
+ def _launcher_bound_root(project_root: Path, candidates: list[Path]) -> Path | None:
+     """The candidate whose ``tools/`` holds the live interpreter the checkout's launcher execs."""
+     from hermes_cli._launchers import _launcher_python
+@@ -325,7 +332,7 @@ def _unstamped_store(project_root: Path) -> Path:
+     with the home. The checkout's own launchers exec the owner's interpreter, so a borrowing
+     launch resolves the same one (#123238).
+     """
+-    return (owning_home_root(project_root) or get_default_hermes_root()) / "tools"
++    return (_recorded_home_root(project_root) or dependency_home_root()) / "tools"
+
+
+ def flush_before_selecting() -> None:

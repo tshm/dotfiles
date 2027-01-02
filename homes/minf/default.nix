@@ -14,6 +14,12 @@
       ../modules/gui.nix
       ../modules/dev.nix
       {
+        xdg.mimeApps.defaultApplications = {
+          "application/xhtml+xml" = pkgs.lib.mkForce "ardia.desktop";
+          "text/html" = pkgs.lib.mkForce "ardia.desktop";
+          "x-scheme-handler/http" = pkgs.lib.mkForce "ardia.desktop";
+          "x-scheme-handler/https" = pkgs.lib.mkForce "ardia.desktop";
+        };
         home.packages = [
           pkgs.qsv
           pkgs.deno

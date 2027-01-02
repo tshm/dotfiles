@@ -1,0 +1,29 @@
+[
+  {
+    "repo": "tshm/herdr-mods",
+    "checkout": "herdr-mods",
+    "rev": "066dd0bd9d99f58dd4ac90d0544f1d1236f071f7",
+    "sha256": "d79a91eef675a861f0a74438b24deac5ec7272ddf4c15dfedca0a9951d9798fd",
+    "mods": ["tab-history", "space-switcher", "subscription-limits"]
+  },
+  {
+    "repo": "ryanthedev/herdr-md",
+    "rev": "0feca76171782c4499f76b31b600e56282af275d",
+    "sha256": "6908ff9412d92d44439752d0db5243cf07c4c1962e320af4e53aa7f4c4d40703",
+    "mods": ["mods/herdr-md"],
+    "notices": ["LICENSE"]
+  },
+  {
+    "repo": "linziyanleo/herdr-mods",
+    "rev": "06f15555b087cf88af21f00d9805fb71985e1171",
+    "sha256": "acf0528eb31df7f33726e0af879c3559541f520baac0e6ef581a3f0a7542dd6f",
+    "mods": ["preview-plus/mods/preview-plus", "files-plus/mods/files-plus"]
+  },
+  {
+    "repo": "vytasgavelis/herdr-reviewer",
+    "rev": "01e6d108a8fcc6aeaa07df5c068af59bdd642117",
+    "sha256": "90f84f00afa1a51dccbdc425a74368388c7623d64c7f4852fe282f68133dbca6",
+    "mods": ["mods/reviewer"],
+    "notices": ["LICENSE", "THIRD-PARTY-NOTICES"]
+  }
+]
